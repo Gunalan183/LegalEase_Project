@@ -11,6 +11,7 @@ import lawyerRoutes from './routes/lawyerRoutes.js';
 import appointmentRoutes from './routes/appointmentRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
 import articleRoutes from './routes/articleRoutes.js';
+import caseRoutes from './routes/caseRoutes.js';
 
 // Load environment variables
 dotenv.config();
@@ -54,6 +55,7 @@ app.get('/api', (req, res) => {
       appointments: '/api/appointments',
       admin: '/api/admin',
       articles: '/api/articles',
+      cases: '/api/cases',
       api: '/api'
     }
   });
@@ -65,6 +67,7 @@ app.use('/api/lawyers', lawyerRoutes);
 app.use('/api/appointments', appointmentRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/articles', articleRoutes);
+app.use('/api/cases', caseRoutes);
 
 // 404 Handler
 app.use((req, res) => {
