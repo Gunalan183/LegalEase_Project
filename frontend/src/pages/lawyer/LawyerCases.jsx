@@ -384,173 +384,238 @@ const LawyerCases = () => {
         {/* Create Modal */}
         {showCreateModal && (
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50 overflow-y-auto">
-            <div className="bg-white rounded-lg max-w-2xl w-full p-6 my-8">
-              <div className="flex items-center justify-between mb-6">
-                <h3 className="text-2xl font-bold text-gray-900">Create New Case</h3>
-                <button
-                  onClick={() => setShowCreateModal(false)}
-                  className="p-2 hover:bg-gray-100 rounded-lg transition"
-                >
-                  <X className="w-5 h-5" />
-                </button>
+            <div className="bg-white rounded-xl max-w-3xl w-full my-8 shadow-2xl">
+              {/* Modal Header */}
+              <div className="bg-gradient-to-r from-navy-600 to-navy-800 text-white px-8 py-6 rounded-t-xl">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="bg-white/20 p-3 rounded-lg">
+                      <Briefcase className="w-6 h-6" />
+                    </div>
+                    <div>
+                      <h3 className="text-2xl font-bold">Create New Case</h3>
+                      <p className="text-navy-100 text-sm mt-1">Fill in the case details below</p>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => setShowCreateModal(false)}
+                    className="p-2 hover:bg-white/10 rounded-lg transition"
+                  >
+                    <X className="w-6 h-6" />
+                  </button>
+                </div>
               </div>
               
-              <form onSubmit={handleCreateCase} className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="md:col-span-2">
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Case Title *
+              {/* Modal Body */}
+              <form onSubmit={handleCreateCase} className="p-8">
+                <div className="space-y-6">
+                  {/* Case Title - Full Width */}
+                  <div>
+                    <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-3">
+                      <FileText className="w-4 h-4 text-navy-600" />
+                      Case Title
+                      <span className="text-red-500">*</span>
                     </label>
                     <input
                       type="text"
                       name="title"
                       value={formData.title}
                       onChange={handleInputChange}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-navy-500 focus:border-transparent"
-                      placeholder="Enter case title"
+                      className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:ring-2 focus:ring-navy-500 focus:border-navy-500 transition"
+                      placeholder="e.g., Property Dispute - Residential Land"
                       required
                     />
                   </div>
 
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Client *
-                    </label>
-                    <select
-                      name="clientId"
-                      value={formData.clientId}
-                      onChange={handleInputChange}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-navy-500 focus:border-transparent"
-                      required
-                    >
-                      <option value="">Select Client</option>
-                      {clients.map(client => (
-                        <option key={client._id} value={client._id}>
-                          {client.fullName}
-                        </option>
-                      ))}
-                    </select>
+                  {/* Two Column Layout */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {/* Client */}
+                    <div>
+                      <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-3">
+                        <User className="w-4 h-4 text-navy-600" />
+                        Client
+                        <span className="text-red-500">*</span>
+                      </label>
+                      <select
+                        name="clientId"
+                        value={formData.clientId}
+                        onChange={handleInputChange}
+                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:ring-2 focus:ring-navy-500 focus:border-navy-500 transition appearance-none bg-white"
+                        required
+                      >
+                        <option value="">Select a client</option>
+                        {clients.map(client => (
+                          <option key={client._id} value={client._id}>
+                            {client.fullName} ({client.email})
+                          </option>
+                        ))}
+                      </select>
+                      {clients.length === 0 && (
+                        <p className="text-xs text-amber-600 mt-2">No clients found. Please add clients first.</p>
+                      )}
+                    </div>
+
+                    {/* Case Type */}
+                    <div>
+                      <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-3">
+                        <Briefcase className="w-4 h-4 text-navy-600" />
+                        Case Type
+                        <span className="text-red-500">*</span>
+                      </label>
+                      <select
+                        name="caseType"
+                        value={formData.caseType}
+                        onChange={handleInputChange}
+                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:ring-2 focus:ring-navy-500 focus:border-navy-500 transition appearance-none bg-white"
+                      >
+                        {CASE_TYPES.map(type => (
+                          <option key={type} value={type}>{type}</option>
+                        ))}
+                      </select>
+                    </div>
+
+                    {/* Court */}
+                    <div>
+                      <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-3">
+                        <Briefcase className="w-4 h-4 text-navy-600" />
+                        Court
+                      </label>
+                      <input
+                        type="text"
+                        name="court"
+                        value={formData.court}
+                        onChange={handleInputChange}
+                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:ring-2 focus:ring-navy-500 focus:border-navy-500 transition"
+                        placeholder="e.g., District Court, Chennai"
+                      />
+                    </div>
+
+                    {/* Case Number */}
+                    <div>
+                      <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-3">
+                        <FileText className="w-4 h-4 text-navy-600" />
+                        Case Number
+                      </label>
+                      <input
+                        type="text"
+                        name="caseNumber"
+                        value={formData.caseNumber}
+                        onChange={handleInputChange}
+                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:ring-2 focus:ring-navy-500 focus:border-navy-500 transition"
+                        placeholder="Official case number"
+                      />
+                    </div>
+
+                    {/* Next Hearing Date */}
+                    <div>
+                      <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-3">
+                        <Calendar className="w-4 h-4 text-navy-600" />
+                        Next Hearing Date
+                      </label>
+                      <input
+                        type="date"
+                        name="nextHearingDate"
+                        value={formData.nextHearingDate}
+                        onChange={handleInputChange}
+                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:ring-2 focus:ring-navy-500 focus:border-navy-500 transition"
+                      />
+                    </div>
+
+                    {/* Priority */}
+                    <div>
+                      <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-3">
+                        <AlertCircle className="w-4 h-4 text-navy-600" />
+                        Priority
+                      </label>
+                      <select
+                        name="priority"
+                        value={formData.priority}
+                        onChange={handleInputChange}
+                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:ring-2 focus:ring-navy-500 focus:border-navy-500 transition appearance-none bg-white"
+                      >
+                        {PRIORITIES.map(priority => (
+                          <option key={priority} value={priority}>
+                            {priority === 'low' && '🟢 '}
+                            {priority === 'medium' && '🟡 '}
+                            {priority === 'high' && '🟠 '}
+                            {priority === 'urgent' && '🔴 '}
+                            {priority.charAt(0).toUpperCase() + priority.slice(1)}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
                   </div>
 
+                  {/* Description - Full Width */}
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Case Type *
-                    </label>
-                    <select
-                      name="caseType"
-                      value={formData.caseType}
-                      onChange={handleInputChange}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-navy-500 focus:border-transparent"
-                    >
-                      {CASE_TYPES.map(type => (
-                        <option key={type} value={type}>{type}</option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Court
-                    </label>
-                    <input
-                      type="text"
-                      name="court"
-                      value={formData.court}
-                      onChange={handleInputChange}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-navy-500 focus:border-transparent"
-                      placeholder="e.g., District Court, Chennai"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Case Number
-                    </label>
-                    <input
-                      type="text"
-                      name="caseNumber"
-                      value={formData.caseNumber}
-                      onChange={handleInputChange}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-navy-500 focus:border-transparent"
-                      placeholder="Official case number"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Next Hearing Date
-                    </label>
-                    <input
-                      type="date"
-                      name="nextHearingDate"
-                      value={formData.nextHearingDate}
-                      onChange={handleInputChange}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-navy-500 focus:border-transparent"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Priority
-                    </label>
-                    <select
-                      name="priority"
-                      value={formData.priority}
-                      onChange={handleInputChange}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-navy-500 focus:border-transparent"
-                    >
-                      {PRIORITIES.map(priority => (
-                        <option key={priority} value={priority}>
-                          {priority.charAt(0).toUpperCase() + priority.slice(1)}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className="md:col-span-2">
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-3">
+                      <FileText className="w-4 h-4 text-navy-600" />
                       Description
                     </label>
                     <textarea
                       name="description"
                       value={formData.description}
                       onChange={handleInputChange}
-                      rows="3"
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-navy-500 focus:border-transparent"
-                      placeholder="Brief description of the case..."
+                      rows="4"
+                      className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:ring-2 focus:ring-navy-500 focus:border-navy-500 transition resize-none"
+                      placeholder="Brief description of the case, parties involved, and key issues..."
                     />
                   </div>
 
-                  <div className="md:col-span-2">
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Notes
+                  {/* Notes - Full Width */}
+                  <div>
+                    <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-3">
+                      <FileText className="w-4 h-4 text-navy-600" />
+                      Internal Notes
                     </label>
                     <textarea
                       name="notes"
                       value={formData.notes}
                       onChange={handleInputChange}
-                      rows="2"
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-navy-500 focus:border-transparent"
-                      placeholder="Additional notes..."
+                      rows="3"
+                      className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:ring-2 focus:ring-navy-500 focus:border-navy-500 transition resize-none"
+                      placeholder="Additional notes, reminders, or important points (not visible to client)..."
                     />
+                  </div>
+
+                  {/* Info Box */}
+                  <div className="bg-blue-50 border-l-4 border-blue-500 p-4 rounded-lg">
+                    <div className="flex items-start gap-3">
+                      <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+                      <div className="text-sm text-blue-800">
+                        <p className="font-semibold mb-1">Important</p>
+                        <p>A unique case ID will be automatically generated. The client will be notified about the case creation.</p>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
-                <div className="flex justify-end gap-3 pt-4">
+                {/* Modal Footer */}
+                <div className="flex justify-end gap-3 mt-8 pt-6 border-t border-gray-200">
                   <button
                     type="button"
                     onClick={() => setShowCreateModal(false)}
                     disabled={creating}
-                    className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 disabled:opacity-50"
+                    className="px-6 py-3 border-2 border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium transition disabled:opacity-50"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={creating}
-                    className="px-6 py-2 bg-navy-600 text-white rounded-lg hover:bg-navy-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="px-6 py-3 bg-gradient-to-r from-navy-600 to-navy-700 text-white rounded-lg hover:from-navy-700 hover:to-navy-800 font-medium transition disabled:opacity-50 disabled:cursor-not-allowed shadow-lg flex items-center gap-2"
                   >
-                    {creating ? 'Creating...' : 'Create Case'}
+                    {creating ? (
+                      <>
+                        <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                        <span>Creating...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Plus className="w-5 h-5" />
+                        <span>Create Case</span>
+                      </>
+                    )}
                   </button>
                 </div>
               </form>
