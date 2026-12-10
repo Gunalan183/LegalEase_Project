@@ -6,6 +6,120 @@ import api from './api';
  */
 
 /**
+ * Constants for lawyer profile forms
+ */
+export const lawyerConstants = {
+  SPECIALIZATIONS: [
+    'Criminal Law',
+    'Civil Law',
+    'Corporate Law',
+    'Family Law',
+    'Property Law',
+    'Tax Law',
+    'Labor Law',
+    'Intellectual Property',
+    'Consumer Law',
+    'Constitutional Law'
+  ],
+  CONSULTATION_MODES: [
+    'In-Person',
+    'Video Call',
+    'Phone Call',
+    'Chat'
+  ],
+  DAYS: [
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Friday',
+    'Saturday',
+    'Sunday'
+  ],
+  DOCUMENT_TYPES: [
+    'Bar Council Certificate',
+    'Educational Certificate',
+    'Identity Proof',
+    'Practice Certificate',
+    'Other'
+  ]
+};
+
+/**
+ * Create an empty lawyer form
+ */
+export const createEmptyLawyerForm = (user) => ({
+  fullName: user?.fullName || '',
+  phone: user?.phone || '',
+  email: user?.email || '',
+  barCouncilNumber: '',
+  specialization: [],
+  experience: 0,
+  education: [],
+  officeAddress: {
+    street: '',
+    city: '',
+    state: '',
+    zipCode: ''
+  },
+  consultationFee: 0,
+  consultationModes: [],
+  languages: [],
+  about: '',
+  availability: {
+    days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+    timeSlots: [{ start: '09:00', end: '17:00' }]
+  },
+  verificationDocuments: []
+});
+
+/**
+ * Convert lawyer profile to form data
+ */
+export const lawyerProfileToForm = (lawyer, user) => {
+  if (!lawyer) return createEmptyLawyerForm(user);
+  
+  return {
+    fullName: user?.fullName || lawyer.fullName || '',
+    phone: user?.phone || lawyer.phone || '',
+    email: user?.email || lawyer.email || '',
+    barCouncilNumber: lawyer.barCouncilNumber || '',
+    specialization: lawyer.specialization || [],
+    experience: lawyer.experience || 0,
+    education: lawyer.education || [],
+    officeAddress: lawyer.officeAddress || {
+      street: '',
+      city: '',
+      state: '',
+      zipCode: ''
+    },
+    consultationFee: lawyer.consultationFee || 0,
+    consultationModes: lawyer.consultationModes || [],
+    languages: lawyer.languages || [],
+    about: lawyer.about || '',
+    availability: lawyer.availability || {
+      days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+      timeSlots: [{ start: '09:00', end: '17:00' }]
+    },
+    verificationDocuments: lawyer.verificationDocuments || []
+  };
+};
+
+/**
+ * Get current lawyer's profile (alias for getMyProfile)
+ */
+export const getMyLawyerProfile = async () => {
+  return getMyProfile();
+};
+
+/**
+ * Save lawyer profile (alias for updateProfile)
+ */
+export const saveLawyerProfile = async (profileData) => {
+  return updateProfile(profileData);
+};
+
+/**
  * Get current lawyer's profile
  */
 export const getMyProfile = async () => {

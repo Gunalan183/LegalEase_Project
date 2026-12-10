@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext';
 import api from '../../services/api';
+import { uploadDocument, deleteDocument } from '../../services/lawyerService';
 import {
   FileText,
   Upload,
@@ -24,6 +25,16 @@ const Documents = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterType, setFilterType] = useState('all');
   const [uploadingFile, setUploadingFile] = useState(null);
+  const [selectedDocumentType, setSelectedDocumentType] = useState('Other Document');
+  const [showUploadModal, setShowUploadModal] = useState(false);
+
+  const DOCUMENT_TYPES = [
+    'Bar Council Certificate',
+    'Educational Certificate',
+    'Identity Proof',
+    'Practice Certificate',
+    'Other Document'
+  ];
 
   useEffect(() => {
     fetchDocuments();
@@ -32,36 +43,44 @@ const Documents = () => {
   const fetchDocuments = async () => {
     try {
       setLoading(true);
-      // In real app, fetch from API
-      // const response = await api.get('/lawyers/documents');
-      // setDocuments(response.data.documents);
+      // Fetch lawyer profile which contains verification documents
+      const response = await api.get('/lawyers/profile/me');
       
-      // Mock data for now
-      setDocuments([
-        {
-          id: '1',
-          name: 'Bar Council Certificate.pdf',
-          type: 'Bar Council Certificate',
-          size: '2.4 MB',
-          uploadedAt: '2024-01-15',
-          status: 'verified',
-          url: '#'
-        },
-        {
-          id: '2',
-          name: 'Law Degree.pdf',
-          type: 'Educational Certificate',
-          size: '1.8 MB',
-          uploadedAt: '2024-01-15',
-          status: 'pending',
-          url: '#'
-        }
-      ]);
+      if (response.data.success && response.data.lawyer) {
+        const docs = response.data.lawyer.verificationDocuments || [];
+        
+        // Transform documents to match our UI structure
+        const transformedDocs = docs.map(doc => ({
+          id: doc._id,
+          name: extractFileNameFromUrl(doc.documentUrl),
+          type: doc.documentType,
+          size: 'N/A', // Size not stored in current schema
+          uploadedAt: doc.uploadedAt || response.data.lawyer.createdAt,
+          status: response.data.lawyer.verificationStatus === 'verified' ? 'verified' : 
+                  response.data.lawyer.verificationStatus === 'rejected' ? 'rejected' : 'pending',
+          url: doc.documentUrl
+        }));
+        
+        setDocuments(transformedDocs);
+      }
     } catch (error) {
       toast.error('Failed to load documents');
       console.error('Error fetching documents:', error);
+      setDocuments([]); // Set empty array on error
     } finally {
       setLoading(false);
+    }
+  };
+
+  const extractFileNameFromUrl = (url) => {
+    if (!url) return 'Unknown';
+    try {
+      const parts = url.split('/');
+      const fileNameWithExt = parts[parts.length - 1];
+      // Extract filename from Cloudinary URL pattern
+      return decodeURIComponent(fileNameWithExt.split('.')[0] + '.pdf');
+    } catch (error) {
+      return 'Document.pdf';
     }
   };
 
@@ -86,18 +105,15 @@ const Documents = () => {
     try {
       const formData = new FormData();
       formData.append('document', file);
-      formData.append('documentType', 'Other Document');
+      formData.append('documentType', selectedDocumentType);
 
-      // In real app, upload to server
-      // await api.post('/lawyers/documents', formData);
+      await uploadDocument(formData);
       
-      // Simulate upload
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      
-      toast.success('Document uploaded successfully');
+      toast.success('Document uploaded successfully!');
+      setShowUploadModal(false);
       fetchDocuments();
     } catch (error) {
-      toast.error('Failed to upload document');
+      toast.error(error.message || 'Failed to upload document');
       console.error('Error uploading document:', error);
     } finally {
       setUploadingFile(null);
@@ -106,14 +122,14 @@ const Documents = () => {
   };
 
   const handleDelete = async (docId) => {
-    if (!confirm('Are you sure you want to delete this document?')) return;
+    if (!confirm('Are you sure you want to delete this document? This action cannot be undone.')) return;
 
     try {
-      // await api.delete(`/lawyers/documents/${docId}`);
+      await deleteDocument(docId);
       toast.success('Document deleted successfully');
       fetchDocuments();
     } catch (error) {
-      toast.error('Failed to delete document');
+      toast.error(error.message || 'Failed to delete document');
       console.error('Error deleting document:', error);
     }
   };
@@ -122,7 +138,7 @@ const Documents = () => {
     if (doc.url) {
       window.open(doc.url, '_blank');
     } else {
-      toast.info('Document preview coming soon');
+      toast.error('Document URL not available');
     }
   };
 
@@ -173,37 +189,33 @@ const Documents = () => {
               <h1 className="text-3xl font-bold text-gray-900 mb-2">My Documents</h1>
               <p className="text-gray-600">Manage your verification and professional documents</p>
             </div>
-            <label className="inline-flex items-center gap-2 px-6 py-3 bg-navy-600 text-white rounded-lg hover:bg-navy-700 transition cursor-pointer">
+            <button
+              onClick={() => setShowUploadModal(true)}
+              className="inline-flex items-center gap-2 px-6 py-3 bg-navy-600 text-white rounded-lg hover:bg-navy-700 transition"
+            >
               <Upload className="w-5 h-5" />
-              <span>{uploadingFile ? 'Uploading...' : 'Upload Document'}</span>
-              <input
-                type="file"
-                onChange={handleFileUpload}
-                accept=".pdf,.jpg,.jpeg,.png"
-                className="hidden"
-                disabled={!!uploadingFile}
-              />
-            </label>
+              <span>Upload Document</span>
+            </button>
           </div>
         </div>
 
-        {/* Coming Soon Banner */}
-        <div className="mb-6 bg-gradient-to-r from-purple-500 to-purple-600 rounded-lg p-6 text-white">
+        {/* Success Banner - Real Data */}
+        <div className="mb-6 bg-gradient-to-r from-green-500 to-green-600 rounded-lg p-6 text-white">
           <div className="flex items-start gap-4">
-            <FileText className="w-8 h-8 flex-shrink-0" />
+            <CheckCircle className="w-8 h-8 flex-shrink-0" />
             <div className="flex-1">
-              <h3 className="text-xl font-bold mb-2">Advanced Document Management</h3>
-              <p className="text-purple-100 mb-4">
-                Full document management with OCR, e-signatures, and secure sharing coming in Phase 8!
+              <h3 className="text-xl font-bold mb-2">✅ Connected to Real Database</h3>
+              <p className="text-green-100 mb-2">
+                All documents are fetched from and uploaded to MongoDB with Cloudinary storage!
               </p>
-              <div className="bg-white/20 rounded-lg p-4">
-                <p className="font-semibold mb-2">Planned Features:</p>
-                <ul className="text-sm space-y-1 text-purple-100">
-                  <li>• Automatic document categorization and tagging</li>
-                  <li>• OCR for text extraction from scans</li>
-                  <li>• Digital signature integration</li>
-                  <li>• Secure document sharing with clients</li>
-                  <li>• Version control and audit trails</li>
+              <div className="bg-white/20 rounded-lg p-3 text-sm">
+                <p className="font-semibold mb-1">Current Features:</p>
+                <ul className="space-y-1 text-green-100">
+                  <li>• Real-time document upload to Cloudinary</li>
+                  <li>• Document list from MongoDB database</li>
+                  <li>• View PDFs directly in browser</li>
+                  <li>• Delete documents with database sync</li>
+                  <li>• Document verification status tracking</li>
                 </ul>
               </div>
             </div>
@@ -392,12 +404,76 @@ const Documents = () => {
 
         {/* Upload Progress */}
         {uploadingFile && (
-          <div className="fixed bottom-4 right-4 bg-white rounded-lg shadow-lg p-4 max-w-sm">
+          <div className="fixed bottom-4 right-4 bg-white rounded-lg shadow-lg p-4 max-w-sm z-50">
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 border-4 border-navy-600 border-t-transparent rounded-full animate-spin"></div>
               <div className="flex-1">
                 <p className="text-sm font-medium text-gray-900">Uploading...</p>
                 <p className="text-xs text-gray-600">{uploadingFile}</p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Upload Modal */}
+        {showUploadModal && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+            <div className="bg-white rounded-lg max-w-md w-full p-6">
+              <h3 className="text-xl font-bold text-gray-900 mb-4">Upload Document</h3>
+              
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Document Type *
+                  </label>
+                  <select
+                    value={selectedDocumentType}
+                    onChange={(e) => setSelectedDocumentType(e.target.value)}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-navy-500 focus:border-transparent"
+                  >
+                    {DOCUMENT_TYPES.map(type => (
+                      <option key={type} value={type}>{type}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Select File *
+                  </label>
+                  <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50 transition">
+                    <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                      <Upload className="w-10 h-10 text-gray-400 mb-2" />
+                      <p className="text-sm text-gray-600">
+                        <span className="font-semibold">Click to upload</span> or drag and drop
+                      </p>
+                      <p className="text-xs text-gray-500 mt-1">PDF, PNG, or JPG (max 10MB)</p>
+                    </div>
+                    <input
+                      type="file"
+                      onChange={handleFileUpload}
+                      accept=".pdf,.jpg,.jpeg,.png"
+                      className="hidden"
+                      disabled={!!uploadingFile}
+                    />
+                  </label>
+                </div>
+
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                  <p className="text-xs text-blue-800">
+                    <strong>Note:</strong> Uploaded documents will be reviewed by admin for verification.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-3 mt-6">
+                <button
+                  onClick={() => setShowUploadModal(false)}
+                  disabled={!!uploadingFile}
+                  className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 disabled:opacity-50"
+                >
+                  Cancel
+                </button>
               </div>
             </div>
           </div>

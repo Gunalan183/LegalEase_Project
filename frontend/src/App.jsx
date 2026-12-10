@@ -25,10 +25,10 @@ import ClientDocuments from './pages/client/ClientDocuments';
 import LawyerDashboard from './pages/lawyer/LawyerDashboard';
 import EditProfile from './pages/lawyer/EditProfile';
 import LawyerAppointments from './pages/lawyer/LawyerAppointments';
-// Placeholder imports - these pages need to be created later
-// import LawyerCases from './pages/lawyer/LawyerCases';
-// import LawyerAvailability from './pages/lawyer/LawyerAvailability';
-// import LawyerProfile from './pages/lawyer/LawyerProfile';
+import LawyerCases from './pages/lawyer/LawyerCases';
+import LawyerAvailability from './pages/lawyer/LawyerAvailability';
+import LawyerProfile from './pages/lawyer/LawyerProfile';
+import Documents from './pages/shared/Documents';
 
 import AdminDashboard from './pages/admin/AdminDashboard';
 import LawyerVerification from './pages/admin/LawyerVerification';
@@ -106,13 +106,11 @@ function App() {
             <Route index element={<Navigate to="dashboard" replace />} />
             <Route path="dashboard" element={<LawyerDashboard />} />
             <Route path="profile/edit" element={<EditProfile />} />
+            <Route path="profile" element={<LawyerProfile />} />
             <Route path="appointments" element={<LawyerAppointments />} />
-            {/* Placeholder routes - pages to be created */}
-            {/* <Route path="cases" element={<LawyerCases />} /> */}
-            {/* <Route path="cases/:id" element={<CaseDetail basePath="/lawyer/cases" />} /> */}
-            {/* <Route path="availability" element={<LawyerAvailability />} /> */}
-            {/* <Route path="documents" element={<Documents />} /> */}
-            {/* <Route path="profile" element={<LawyerProfile />} /> */}
+            <Route path="cases" element={<LawyerCases />} />
+            <Route path="availability" element={<LawyerAvailability />} />
+            <Route path="documents" element={<Documents />} />
           </Route>
 
           <Route
