@@ -1,7 +1,9 @@
 import { Sparkles } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import SmartRecommendations from '../../components/SmartRecommendations';
 
 function SmartMatch() {
+  const { t } = useTranslation();
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -12,8 +14,8 @@ function SmartMatch() {
             <Sparkles className="w-6 h-6 text-white" />
           </div>
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">Smart Lawyer Match</h1>
-            <p className="text-navy-100/80 text-sm mt-1">Find verified lawyers by your location and legal issue</p>
+            <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">{t('smartMatch.title')}</h1>
+            <p className="text-navy-100/80 text-sm mt-1">{t('smartMatch.subtitle')}</p>
           </div>
         </div>
       </div>

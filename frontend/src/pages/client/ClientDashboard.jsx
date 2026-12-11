@@ -17,9 +17,11 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { getAppointments } from '../../services/appointmentService';
+import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
 
 const ClientDashboard = () => {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const [appointments, setAppointments] = useState([]);
   const [stats, setStats] = useState({
@@ -45,7 +47,7 @@ const ClientDashboard = () => {
       };
       setStats(stats);
     } catch (error) {
-      toast.error(error.message || 'Failed to load appointments');
+      toast.error(error.message || t('clientDashboard.failedLoad'));
     } finally {
       setLoading(false);
     }
@@ -60,11 +62,11 @@ const ClientDashboard = () => {
 
   const getStatusBadge = (status) => {
     const badges = {
-      pending: { icon: Clock, text: 'Pending', className: 'bg-amber-50 text-amber-700 border-amber-200' },
-      confirmed: { icon: CheckCircle, text: 'Confirmed', className: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
-      completed: { icon: CheckCircle, text: 'Completed', className: 'bg-blue-50 text-blue-700 border-blue-200' },
-      cancelled: { icon: XCircle, text: 'Cancelled', className: 'bg-red-50 text-red-700 border-red-200' },
-      rejected: { icon: XCircle, text: 'Rejected', className: 'bg-red-50 text-red-700 border-red-200' }
+      pending: { icon: Clock, text: t('common.status.pending'), className: 'bg-amber-50 text-amber-700 border-amber-200' },
+      confirmed: { icon: CheckCircle, text: t('common.status.confirmed'), className: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+      completed: { icon: CheckCircle, text: t('common.status.completed'), className: 'bg-blue-50 text-blue-700 border-blue-200' },
+      cancelled: { icon: XCircle, text: t('common.status.cancelled'), className: 'bg-red-50 text-red-700 border-red-200' },
+      rejected: { icon: XCircle, text: t('common.status.rejected'), className: 'bg-red-50 text-red-700 border-red-200' }
     };
 
     const badge = badges[status] || badges.pending;
@@ -80,14 +82,14 @@ const ClientDashboard = () => {
 
   const getCurrentGreeting = () => {
     const hour = new Date().getHours();
-    if (hour < 12) return 'Good morning';
-    if (hour < 18) return 'Good afternoon';
-    return 'Good evening';
+    if (hour < 12) return t('clientDashboard.greetingMorning');
+    if (hour < 18) return t('clientDashboard.greetingAfternoon');
+    return t('clientDashboard.greetingEvening');
   };
 
   const statCards = [
     {
-      label: 'Total Appointments',
+      label: t('clientDashboard.totalAppointments'),
       value: stats.total,
       icon: Calendar,
       chip: 'bg-blue-50 text-blue-600',
@@ -95,7 +97,7 @@ const ClientDashboard = () => {
       trendClass: 'text-emerald-500'
     },
     {
-      label: 'Pending Review',
+      label: t('clientDashboard.pendingReview'),
       value: stats.pending,
       icon: Clock,
       chip: 'bg-amber-50 text-amber-600',
@@ -103,7 +105,7 @@ const ClientDashboard = () => {
       trendClass: ''
     },
     {
-      label: 'Confirmed',
+      label: t('clientDashboard.confirmed'),
       value: stats.confirmed,
       icon: CheckCircle,
       chip: 'bg-emerald-50 text-emerald-600',
@@ -111,7 +113,7 @@ const ClientDashboard = () => {
       trendClass: ''
     },
     {
-      label: 'Completed',
+      label: t('clientDashboard.completed'),
       value: stats.completed,
       icon: FileText,
       chip: 'bg-indigo-50 text-indigo-600',
@@ -124,24 +126,24 @@ const ClientDashboard = () => {
     {
       to: '/client/lawyers',
       icon: Search,
-      title: 'Find a Lawyer',
-      description: 'Browse verified lawyers across all specializations',
+      title: t('clientDashboard.findLawyerTitle'),
+      description: t('clientDashboard.findLawyerDesc'),
       chip: 'bg-navy-100 text-navy-700 group-hover:bg-navy-900 group-hover:text-white',
       linkClass: 'text-navy-700 group-hover:text-navy-900'
     },
     {
       to: '/client/appointments',
       icon: Calendar,
-      title: 'My Appointments',
-      description: 'View, manage, and track all your consultations',
+      title: t('clientDashboard.myAppointmentsTitle'),
+      description: t('clientDashboard.myAppointmentsDesc'),
       chip: 'bg-gold-100 text-gold-700 group-hover:bg-gold-500 group-hover:text-white',
       linkClass: 'text-gold-600 group-hover:text-gold-700'
     },
     {
       to: '/client/cases',
       icon: Briefcase,
-      title: 'My Cases',
-      description: 'Track ongoing legal cases and their progress',
+      title: t('clientDashboard.myCasesTitle'),
+      description: t('clientDashboard.myCasesDesc'),
       chip: 'bg-blue-100 text-blue-600 group-hover:bg-blue-500 group-hover:text-white',
       linkClass: 'text-blue-600 group-hover:text-blue-700'
     }
@@ -168,7 +170,7 @@ const ClientDashboard = () => {
                 <h1 className="text-xl sm:text-2xl font-bold tracking-tight">
                   {user?.fullName?.split(' ')[0] || 'there'}!
                 </h1>
-                <p className="text-navy-100/80 text-sm mt-0.5">Here's your legal consultation dashboard</p>
+                <p className="text-navy-100/80 text-sm mt-0.5">{t('clientDashboard.subtitle')}</p>
               </div>
             </div>
 
@@ -177,7 +179,7 @@ const ClientDashboard = () => {
               className="inline-flex items-center justify-center gap-2 bg-gold-500 hover:bg-gold-400 text-navy-900 px-4 py-2 rounded-lg font-bold text-sm transition-all shadow-md shadow-gold-500/25 hover:shadow-lg self-start md:self-auto"
             >
               <Search className="w-4 h-4" />
-              Find a Lawyer
+              {t('clientDashboard.findLawyer')}
             </Link>
           </div>
         </div>
@@ -217,7 +219,7 @@ const ClientDashboard = () => {
                 <h3 className="text-xl font-bold text-navy-900 mb-2">{title}</h3>
                 <p className="text-slate-500 mb-4">{description}</p>
                 <div className={`flex items-center gap-2 font-semibold transition-all group-hover:gap-3 ${linkClass}`}>
-                  <span>Open</span>
+                  <span>{t('common.open')}</span>
                   <ArrowRight className="w-4 h-4" />
                 </div>
               </div>
@@ -229,14 +231,14 @@ const ClientDashboard = () => {
         <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
           <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between">
             <div>
-              <h2 className="text-2xl font-bold text-navy-900">Recent Appointments</h2>
-              <p className="text-sm text-slate-500 mt-0.5">Your latest consultations and bookings</p>
+              <h2 className="text-2xl font-bold text-navy-900">{t('clientDashboard.recentAppointments')}</h2>
+              <p className="text-sm text-slate-500 mt-0.5">{t('clientDashboard.recentSubtitle')}</p>
             </div>
             <Link
               to="/client/appointments"
               className="inline-flex items-center gap-1.5 text-navy-700 hover:text-navy-900 font-semibold transition-colors group"
             >
-              <span>View All</span>
+              <span>{t('common.viewAll')}</span>
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </Link>
           </div>
@@ -245,23 +247,23 @@ const ClientDashboard = () => {
             {loading ? (
               <div className="flex flex-col items-center justify-center py-14">
                 <Loader2 className="w-10 h-10 animate-spin text-navy-600 mb-4" />
-                <p className="text-slate-500">Loading your appointments...</p>
+                <p className="text-slate-500">{t('clientDashboard.loadingAppointments')}</p>
               </div>
             ) : appointments.length === 0 ? (
               <div className="text-center py-14">
                 <div className="w-20 h-20 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
                   <Calendar className="w-10 h-10 text-slate-400" />
                 </div>
-                <h3 className="text-xl font-bold text-navy-900 mb-2">No Appointments Yet</h3>
+                <h3 className="text-xl font-bold text-navy-900 mb-2">{t('clientDashboard.noAppointments')}</h3>
                 <p className="text-slate-500 mb-6 max-w-md mx-auto">
-                  Ready to get legal help? Browse our verified lawyers and book your first consultation.
+                  {t('clientDashboard.noAppointmentsDesc')}
                 </p>
                 <Link
                   to="/client/lawyers"
                   className="inline-flex items-center gap-2 bg-navy-800 hover:bg-navy-900 text-white px-6 py-3 rounded-xl font-semibold transition-all shadow-md hover:shadow-lg"
                 >
                   <Search className="w-5 h-5" />
-                  Find a Lawyer
+                  {t('clientDashboard.findLawyer')}
                 </Link>
               </div>
             ) : (
@@ -278,14 +280,14 @@ const ClientDashboard = () => {
                         </div>
                         <div className="flex-1 min-w-0">
                           <h3 className="font-bold text-lg text-navy-900 mb-1 truncate">
-                            {appointment.lawyerId?.fullName || 'Lawyer'}
+                            {appointment.lawyerId?.fullName || t('common.lawyer')}
                           </h3>
                           <div className="flex items-center gap-2 text-sm text-slate-500 mb-2">
                             <MessageSquare className="w-4 h-4 flex-shrink-0" />
                             <span className="capitalize">{appointment.consultationType}</span>
                           </div>
                           <p className="text-sm text-slate-600 line-clamp-1">
-                            <span className="font-medium text-slate-700">Reason:</span> {appointment.reason}
+                            <span className="font-medium text-slate-700">{t('common.reason')}:</span> {appointment.reason}
                           </p>
                         </div>
                       </div>
@@ -300,7 +302,7 @@ const ClientDashboard = () => {
                           <Calendar className="w-4 h-4 text-blue-600" />
                         </div>
                         <div>
-                          <p className="text-xs text-slate-400">Date</p>
+                          <p className="text-xs text-slate-400">{t('common.date')}</p>
                           <p className="font-semibold text-slate-800">
                             {new Date(appointment.appointmentDate).toLocaleDateString('en-US', {
                               month: 'short',
@@ -316,7 +318,7 @@ const ClientDashboard = () => {
                           <Clock className="w-4 h-4 text-purple-600" />
                         </div>
                         <div>
-                          <p className="text-xs text-slate-400">Time</p>
+                          <p className="text-xs text-slate-400">{t('common.time')}</p>
                           <p className="font-semibold text-slate-800">
                             {appointment.timeSlot.start} - {appointment.timeSlot.end}
                           </p>
@@ -329,7 +331,7 @@ const ClientDashboard = () => {
                             <span className="text-emerald-600 font-bold text-xs">₹</span>
                           </div>
                           <div>
-                            <p className="text-xs text-slate-400">Fee</p>
+                            <p className="text-xs text-slate-400">{t('common.fee')}</p>
                             <p className="font-semibold text-slate-800">₹{appointment.fee}</p>
                           </div>
                         </div>

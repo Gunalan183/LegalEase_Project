@@ -1,7 +1,9 @@
 import { HandHeart } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { LegalAidContent } from '../public/LegalAid';
 
 function ClientLegalAid() {
+  const { t } = useTranslation();
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -12,8 +14,8 @@ function ClientLegalAid() {
             <HandHeart className="w-6 h-6 text-white" />
           </div>
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">Legal Aid Assistance</h1>
-            <p className="text-navy-100/80 text-sm mt-1">Free legal help for people who cannot afford a lawyer</p>
+            <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">{t('clientLegalAid.title')}</h1>
+            <p className="text-navy-100/80 text-sm mt-1">{t('clientLegalAid.subtitle')}</p>
           </div>
         </div>
       </div>

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   Scale,
   MapPin,
@@ -18,12 +19,11 @@ import {
   INDIAN_STATES,
   TAMIL_NADU_DISTRICTS,
   NATIONAL_LEGAL_AID,
-  getAuthoritiesForLocation,
-  ELIGIBILITY_CRITERIA,
-  APPLICATION_STEPS
+  getAuthoritiesForLocation
 } from '../../data/legalAidData';
 
 export const LegalAidContent = ({ lawyersPath = '/lawyers' } = {}) => {
+  const { t } = useTranslation();
   const [state, setState] = useState('Tamil Nadu');
   const [district, setDistrict] = useState('');
   const [searched, setSearched] = useState(false);
@@ -43,10 +43,13 @@ export const LegalAidContent = ({ lawyersPath = '/lawyers' } = {}) => {
     setSearched(false);
   };
 
+  const eligibilityItems = t('legalAid.eligibilityItems', { returnObjects: true });
+  const applicationSteps = t('legalAid.applicationSteps', { returnObjects: true });
+
   const typeMeta = {
-    state: { icon: Landmark, label: 'State Authority', chip: 'bg-navy-100 text-navy-700' },
-    district: { icon: Building2, label: 'District Authority', chip: 'bg-blue-100 text-blue-700' },
-    taluk: { icon: Gavel, label: 'Taluk Committee', chip: 'bg-purple-100 text-purple-700' }
+    state: { icon: Landmark, label: t('legalAid.stateAuthority'), chip: 'bg-navy-100 text-navy-700' },
+    district: { icon: Building2, label: t('legalAid.districtAuthority'), chip: 'bg-blue-100 text-blue-700' },
+    taluk: { icon: Gavel, label: t('legalAid.talukCommittee'), chip: 'bg-purple-100 text-purple-700' }
   };
 
   return (
@@ -55,11 +58,11 @@ export const LegalAidContent = ({ lawyersPath = '/lawyers' } = {}) => {
         <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 mb-8">
           <h2 className="text-lg font-bold text-navy-900 mb-4 flex items-center gap-2">
             <MapPin className="w-5 h-5 text-navy-600" />
-            Find Legal Aid Near You
+            {t('legalAid.findNearYou')}
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">State</label>
+              <label className="block text-sm font-semibold text-slate-700 mb-1.5">{t('legalAid.state')}</label>
               <select
                 value={state}
                 onChange={(e) => handleStateChange(e.target.value)}
@@ -73,7 +76,7 @@ export const LegalAidContent = ({ lawyersPath = '/lawyers' } = {}) => {
 
             <div>
               <label className="block text-sm font-semibold text-slate-700 mb-1.5">
-                District {isTamilNadu && <span className="text-red-500">*</span>}
+                {t('legalAid.district')} {isTamilNadu && <span className="text-red-500">*</span>}
               </label>
               {isTamilNadu ? (
                 <select
@@ -81,14 +84,14 @@ export const LegalAidContent = ({ lawyersPath = '/lawyers' } = {}) => {
                   onChange={(e) => { setDistrict(e.target.value); setSearched(false); }}
                   className="w-full px-4 py-2.5 bg-gray-50 border border-gray-300 rounded-xl text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-gold-500/40 focus:border-gold-500"
                 >
-                  <option value="">Select district...</option>
+                  <option value="">{t('legalAid.selectDistrict')}</option>
                   {TAMIL_NADU_DISTRICTS.map((d) => (
                     <option key={d} value={d}>{d}</option>
                   ))}
                 </select>
               ) : (
                 <div className="w-full px-4 py-2.5 bg-gray-100 border border-gray-200 rounded-xl text-sm text-gray-500">
-                  Statewide services
+                  {t('legalAid.statewideServices')}
                 </div>
               )}
             </div>
@@ -100,7 +103,7 @@ export const LegalAidContent = ({ lawyersPath = '/lawyers' } = {}) => {
                 className="w-full inline-flex items-center justify-center gap-2 bg-navy-800 hover:bg-navy-900 disabled:opacity-50 text-white font-semibold py-2.5 px-4 rounded-xl transition-all shadow-md"
               >
                 <Scale className="w-4 h-4" />
-                Find Legal Aid
+                {t('legalAid.findLegalAid')}
               </button>
             </div>
           </div>
@@ -111,10 +114,10 @@ export const LegalAidContent = ({ lawyersPath = '/lawyers' } = {}) => {
           <div className="space-y-6 mb-8">
             <div className="flex items-center gap-3">
               <h2 className="text-xl font-bold text-navy-900">
-                Available Services{district ? ` — ${district}, ${state}` : ` — ${state}`}
+                {t('legalAid.availableServices')}{district ? ` — ${district}, ${state}` : ` — ${state}`}
               </h2>
               <span className="px-3 py-1 bg-emerald-100 text-emerald-700 text-xs font-bold rounded-full">
-                Free of Cost
+                {t('legalAid.freeOfCost')}
               </span>
             </div>
 
@@ -138,7 +141,11 @@ export const LegalAidContent = ({ lawyersPath = '/lawyers' } = {}) => {
                       </div>
                     </div>
 
-                    <p className="text-sm text-slate-600 mb-4">{auth.description}</p>
+                    <p className="text-sm text-slate-600 mb-4">
+                      {auth.type === 'state' && auth.name === 'Tamil Nadu State Legal Services Authority (TNSLSA)'
+                        ? t('legalAid.tnslsaDescription')
+                        : auth.description}
+                    </p>
 
                     <div className="space-y-2 text-sm">
                       {auth.address && (
@@ -156,13 +163,13 @@ export const LegalAidContent = ({ lawyersPath = '/lawyers' } = {}) => {
                       {auth.helpline && (
                         <p className="flex items-center gap-2 text-slate-600">
                           <Phone className="w-4 h-4 text-emerald-500 flex-shrink-0" />
-                          <span className="font-medium text-emerald-700">Helpline: {auth.helpline}</span>
+                          <span className="font-medium text-emerald-700">{t('legalAid.helpline')}: {auth.helpline}</span>
                         </p>
                       )}
                       {auth.tollFree && (
                         <p className="flex items-center gap-2 text-slate-600">
                           <Phone className="w-4 h-4 text-emerald-500 flex-shrink-0" />
-                          <span className="font-medium text-emerald-700">Toll-Free: {auth.tollFree}</span>
+                          <span className="font-medium text-emerald-700">{t('legalAid.tollFree')}: {auth.tollFree}</span>
                         </p>
                       )}
                       {auth.email && (
@@ -179,7 +186,7 @@ export const LegalAidContent = ({ lawyersPath = '/lawyers' } = {}) => {
                           className="flex items-center gap-2 text-navy-700 hover:text-navy-900 font-medium"
                         >
                           <Globe className="w-4 h-4 text-slate-400 flex-shrink-0" />
-                          Visit official website
+                          {t('legalAid.visitWebsite')}
                         </a>
                       )}
                       {auth.contactNote && (
@@ -204,27 +211,27 @@ export const LegalAidContent = ({ lawyersPath = '/lawyers' } = {}) => {
             </div>
             <div>
               <h2 className="text-xl font-bold">{NATIONAL_LEGAL_AID.name}</h2>
-              <p className="text-navy-200 text-sm">Available to citizens across all of India</p>
+              <p className="text-navy-200 text-sm">{t('legalAid.nationalSubtitle')}</p>
             </div>
           </div>
-          <p className="text-navy-100/90 text-sm mb-5 max-w-3xl">{NATIONAL_LEGAL_AID.description}</p>
+          <p className="text-navy-100/90 text-sm mb-5 max-w-3xl">{t('legalAid.nationalDescription')}</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
             <div className="bg-white/10 rounded-xl p-4">
-              <p className="text-navy-300 text-xs font-semibold uppercase tracking-wide mb-1">Helpline</p>
+              <p className="text-navy-300 text-xs font-semibold uppercase tracking-wide mb-1">{t('legalAid.helpline')}</p>
               <p className="font-bold text-gold-300">{NATIONAL_LEGAL_AID.helpline}</p>
             </div>
             <div className="bg-white/10 rounded-xl p-4">
-              <p className="text-navy-300 text-xs font-semibold uppercase tracking-wide mb-1">Address</p>
+              <p className="text-navy-300 text-xs font-semibold uppercase tracking-wide mb-1">{t('legalAid.address')}</p>
               <p>{NATIONAL_LEGAL_AID.address}</p>
             </div>
             <div className="bg-white/10 rounded-xl p-4">
-              <p className="text-navy-300 text-xs font-semibold uppercase tracking-wide mb-1">Apply Online</p>
+              <p className="text-navy-300 text-xs font-semibold uppercase tracking-wide mb-1">{t('legalAid.applyOnline')}</p>
               <a href={NATIONAL_LEGAL_AID.website} target="_blank" rel="noopener noreferrer" className="text-gold-300 hover:underline font-medium">
                 nalsa.gov.in
               </a>
             </div>
             <div className="bg-white/10 rounded-xl p-4">
-              <p className="text-navy-300 text-xs font-semibold uppercase tracking-wide mb-1">Email</p>
+              <p className="text-navy-300 text-xs font-semibold uppercase tracking-wide mb-1">{t('legalAid.email')}</p>
               <p>{NATIONAL_LEGAL_AID.email}</p>
             </div>
           </div>
@@ -235,13 +242,13 @@ export const LegalAidContent = ({ lawyersPath = '/lawyers' } = {}) => {
           <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
             <h2 className="text-lg font-bold text-navy-900 mb-4 flex items-center gap-2">
               <CheckCircle2 className="w-5 h-5 text-emerald-600" />
-              Who is Eligible?
+              {t('legalAid.whoEligible')}
             </h2>
             <p className="text-sm text-slate-500 mb-4">
-              Under the Legal Services Authorities Act, 1987, free legal aid is available to:
+              {t('legalAid.eligibleIntro')}
             </p>
             <ul className="space-y-2.5">
-              {ELIGIBILITY_CRITERIA.map((criterion) => (
+              {eligibilityItems.map((criterion) => (
                 <li key={criterion} className="flex items-start gap-2.5 text-sm text-slate-700">
                   <CheckCircle2 className="w-4 h-4 text-emerald-500 mt-0.5 flex-shrink-0" />
                   {criterion}
@@ -249,7 +256,7 @@ export const LegalAidContent = ({ lawyersPath = '/lawyers' } = {}) => {
               ))}
             </ul>
             <p className="text-xs text-slate-500 mt-4 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
-              Income limits vary by state rules — confirm with your local Legal Services Authority.
+              {t('legalAid.incomeNote')}
             </p>
           </div>
 
@@ -257,10 +264,10 @@ export const LegalAidContent = ({ lawyersPath = '/lawyers' } = {}) => {
           <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
             <h2 className="text-lg font-bold text-navy-900 mb-4 flex items-center gap-2">
               <FileText className="w-5 h-5 text-navy-600" />
-              How to Apply
+              {t('legalAid.howToApply')}
             </h2>
             <ol className="space-y-3">
-              {APPLICATION_STEPS.map((step, index) => (
+              {applicationSteps.map((step, index) => (
                 <li key={index} className="flex items-start gap-3">
                   <span className="w-6 h-6 rounded-full bg-navy-800 text-white text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">
                     {index + 1}
@@ -276,12 +283,12 @@ export const LegalAidContent = ({ lawyersPath = '/lawyers' } = {}) => {
         <div className="bg-blue-50 border border-blue-200 rounded-2xl p-6 flex items-start gap-4">
           <Users className="w-8 h-8 text-blue-600 flex-shrink-0 mt-0.5" />
           <div>
-            <h3 className="font-bold text-navy-900 mb-1">Looking for paid legal consultation instead?</h3>
+            <h3 className="font-bold text-navy-900 mb-1">{t('legalAid.paidTitle')}</h3>
             <p className="text-sm text-slate-600">
-              LegalEase also connects you with verified private lawyers for paid consultations.
+              {t('legalAid.paidDesc')}
             </p>
             <Link to={lawyersPath} className="inline-flex items-center gap-1.5 mt-3 text-sm font-semibold text-navy-700 hover:text-navy-900">
-              Find Lawyers on LegalEase →
+              {t('legalAid.findLawyersLink')}
             </Link>
           </div>
         </div>

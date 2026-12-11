@@ -4,15 +4,9 @@ import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
 import { askLegalAssistant } from '../../services/aiService';
 
-const SUGGESTED_QUESTIONS = [
-  'What is bail and when can it be granted?',
-  'What are my rights if a company refuses a refund?',
-  'Explain the difference between civil and criminal cases',
-  'What is anticipatory bail under Indian law?'
-];
-
 function AIAssistant() {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const suggestedQuestions = t('assistant.suggestions', { returnObjects: true });
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -38,7 +32,7 @@ function AIAssistant() {
       const { reply } = await askLegalAssistant(question, updatedMessages.slice(0, -1));
       setMessages(prev => [...prev, { role: 'assistant', content: reply }]);
     } catch (error) {
-      toast.error(error.message || 'Failed to get a response. Please try again.');
+      toast.error(error.message || t('assistant.errorResponse'));
       setMessages(prev => prev.filter(m => m !== userMessage));
     } finally {
       setLoading(false);
@@ -66,7 +60,7 @@ function AIAssistant() {
     }
 
     if (!SpeechRecognition) {
-      toast.error('Voice input is not supported in this browser. Try Chrome or Edge.');
+      toast.error(t('assistant.voiceUnsupported'));
       return;
     }
 
@@ -87,7 +81,7 @@ function AIAssistant() {
     recognition.onerror = (event) => {
       setListening(false);
       if (event.error !== 'aborted') {
-        toast.error('Voice recognition failed. Please try again.');
+        toast.error(t('assistant.voiceFailed'));
       }
     };
 
@@ -111,8 +105,8 @@ function AIAssistant() {
             <Sparkles className="w-6 h-6 text-white" />
           </div>
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">AI Legal Assistant</h1>
-            <p className="text-navy-200 text-sm mt-1">Ask basic legal questions in plain language</p>
+            <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">{t('assistant.title')}</h1>
+            <p className="text-navy-200 text-sm mt-1">{t('assistant.subtitle')}</p>
           </div>
         </div>
         {messages.length > 0 && (
@@ -121,7 +115,7 @@ function AIAssistant() {
             className="relative inline-flex items-center gap-2 px-4 py-2 bg-white/10 border border-white/20 text-white hover:bg-white/20 rounded-xl font-semibold text-sm transition"
           >
             <Trash2 className="w-4 h-4" />
-            Clear Chat
+            {t('assistant.clearChat')}
           </button>
         )}
       </div>
@@ -130,8 +124,7 @@ function AIAssistant() {
       <div className="flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3">
         <AlertCircle className="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" />
         <p className="text-sm text-amber-800">
-          This assistant provides general legal information only — it is not a substitute for professional legal advice.
-          For case-specific matters, please consult a qualified lawyer.
+          {t('assistant.disclaimer')}
         </p>
       </div>
 
@@ -144,12 +137,12 @@ function AIAssistant() {
               <div className="w-16 h-16 rounded-2xl bg-navy-50 border border-navy-100 flex items-center justify-center mb-4">
                 <Bot className="w-8 h-8 text-navy-700" />
               </div>
-              <h3 className="text-lg font-semibold text-navy-900 mb-1">How can I help?</h3>
+              <h3 className="text-lg font-semibold text-navy-900 mb-1">{t('assistant.emptyTitle')}</h3>
               <p className="text-sm text-gray-500 mb-6 max-w-md">
-                Ask me anything about Indian law — bail, consumer rights, property disputes, family law, and more.
+                {t('assistant.emptySubtitle')}
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full max-w-2xl px-2">
-                {SUGGESTED_QUESTIONS.map((q) => (
+                {suggestedQuestions.map((q) => (
                   <button
                     key={q}
                     onClick={() => sendMessage(q)}
@@ -193,7 +186,7 @@ function AIAssistant() {
               </div>
               <div className="bg-white border border-gray-200 rounded-2xl rounded-bl-md px-4 py-3 flex items-center gap-2 shadow-sm">
                 <Loader2 className="w-4 h-4 text-navy-600 animate-spin" />
-                <span className="text-sm text-gray-500">Thinking...</span>
+                <span className="text-sm text-gray-500">{t('assistant.thinking')}</span>
               </div>
             </div>
           )}
@@ -208,7 +201,7 @@ function AIAssistant() {
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
               rows={1}
-              placeholder="Type your legal question..."
+              placeholder={t('assistant.placeholder')}
               className="flex-1 resize-none max-h-32 px-4 py-3 bg-gray-50 border border-gray-300 rounded-xl text-sm text-gray-800 placeholder-gray-400 transition focus:outline-none focus:ring-2 focus:ring-gold-500/40 focus:border-gold-500"
             />
             <button
@@ -218,7 +211,7 @@ function AIAssistant() {
                   ? 'bg-red-500 hover:bg-red-600 text-white animate-pulse shadow-lg shadow-red-500/30'
                   : 'bg-white border border-gray-300 text-navy-700 hover:bg-navy-50'
               }`}
-              title={listening ? 'Stop voice input' : 'Speak your question'}
+              title={listening ? t('assistant.micStop') : t('assistant.micStart')}
             >
               {listening ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
             </button>
@@ -231,7 +224,9 @@ function AIAssistant() {
             </button>
           </div>
           <p className="text-xs text-gray-400 mt-2">
-            Press Enter to send · Shift+Enter for a new line{listening ? ' · Listening...' : ' · Click the mic to speak'} · Responses are AI-generated general information
+            {t('assistant.hintSend')}
+            {listening ? ` · ${t('assistant.hintListening')}` : ` · ${t('assistant.hintMic')}`}
+            {' · '}{t('assistant.hintAi')}
           </p>
         </div>
       </div>
