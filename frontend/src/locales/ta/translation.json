@@ -86,7 +86,7 @@
     "noAppointments": "சந்திப்புகள் எதுவும் கிடைக்கவில்லை",
     "noAppointmentsAll": "நீங்கள் இன்னும் சந்திப்பு பதிவு செய்யவில்லை",
     "noAppointmentsFiltered": "{{status}} சந்திப்புகள் இல்லை",
-    "toastNeedReason": "ரத்து Recording",
+    "toastNeedReason": "ரத்துக்கான காரணம் Recording",
     "toastCancelled": "சந்திப்பு வெற்றிகரமாக ரத்து செய்யப்பட்டது",
     "toastCancelFailed": "சந்திப்பை ரத்து செய்ய முடியவில்லை",
     "reasonForCancellation": "ரத்து காரணம் *",

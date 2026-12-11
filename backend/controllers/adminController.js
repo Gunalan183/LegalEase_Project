@@ -235,8 +235,8 @@ export const getAppointmentStats = async (req, res) => {
 export const getAllAppointments = async (req, res) => {
   try {
     const appointments = await Appointment.find()
-      .populate('client', 'fullName email')
-      .populate('lawyer', 'fullName email specialization')
+      .populate('clientId', 'fullName email phone')
+      .populate('lawyerId', 'fullName email phone')
       .sort({ createdAt: -1 });
 
     res.json({
