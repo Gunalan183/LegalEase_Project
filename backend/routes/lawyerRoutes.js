@@ -8,6 +8,7 @@ import {
   deleteDocument,
   getAllLawyers,
   getLawyerById,
+  getLawyerByUserId,
   getPendingLawyers,
   verifyLawyer,
   rejectLawyer,
@@ -34,11 +35,7 @@ const upload = multer({
   }
 });
 
-// Public routes
-router.get('/', getAllLawyers);
-router.get('/:id', getLawyerById);
-
-// Lawyer-only routes
+// Lawyer-only routes (must come before /:id to avoid conflicts)
 router.get('/profile/me', protect, authorize('lawyer'), getMyProfile);
 router.put('/profile', protect, authorize('lawyer'), updateProfile);
 router.post('/profile/complete', protect, authorize('lawyer'), markProfileComplete);
@@ -46,9 +43,14 @@ router.post('/documents', protect, authorize('lawyer'), upload.single('document'
 router.delete('/documents/:id', protect, authorize('lawyer'), deleteDocument);
 router.get('/stats/me', protect, authorize('lawyer'), getLawyerStats);
 
-// Admin-only routes
+// Admin-only routes (must come before /:id to avoid conflicts)
 router.get('/admin/pending', protect, authorize('admin'), getPendingLawyers);
 router.put('/admin/verify/:id', protect, authorize('admin'), verifyLawyer);
 router.put('/admin/reject/:id', protect, authorize('admin'), rejectLawyer);
+
+// Public routes (must come last to avoid matching specific routes as IDs)
+router.get('/', getAllLawyers);
+router.get('/user/:userId', getLawyerByUserId); // Get lawyer by User ID
+router.get('/:id', getLawyerById); // Get lawyer by Lawyer Profile ID
 
 export default router;

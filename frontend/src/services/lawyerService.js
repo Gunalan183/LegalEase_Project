@@ -206,11 +206,23 @@ export const getAllLawyers = async (filters = {}) => {
 };
 
 /**
- * Get single lawyer details
+ * Get single lawyer details by Lawyer Profile ID
  */
 export const getLawyerById = async (lawyerId) => {
   try {
     const response = await api.get(`/lawyers/${lawyerId}`);
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || { message: 'Failed to get lawyer details' };
+  }
+};
+
+/**
+ * Get single lawyer details by User ID
+ */
+export const getLawyerByUserId = async (userId) => {
+  try {
+    const response = await api.get(`/lawyers/user/${userId}`);
     return response.data;
   } catch (error) {
     throw error.response?.data || { message: 'Failed to get lawyer details' };

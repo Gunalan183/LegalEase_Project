@@ -12,12 +12,12 @@ import {
   Loader2,
   ArrowLeft
 } from 'lucide-react';
-import { getLawyerById } from '../../services/lawyerService';
+import { getLawyerByUserId } from '../../services/lawyerService';
 import { getAvailableSlots, createAppointment } from '../../services/appointmentService';
 import toast from 'react-hot-toast';
 
 const BookAppointment = () => {
-  const { lawyerId } = useParams();
+  const { lawyerId } = useParams(); // This is actually the User ID
   const navigate = useNavigate();
   
   const [lawyer, setLawyer] = useState(null);
@@ -48,7 +48,7 @@ const BookAppointment = () => {
   const fetchLawyer = async () => {
     try {
       setLoading(true);
-      const response = await getLawyerById(lawyerId);
+      const response = await getLawyerByUserId(lawyerId); // Use User ID to fetch lawyer
       setLawyer(response.data.lawyer);
     } catch (error) {
       toast.error(error.message || 'Failed to load lawyer details');

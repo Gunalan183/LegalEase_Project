@@ -58,8 +58,8 @@ export const sendTokenResponse = (user, statusCode, res, message) => {
     .json({
       success: true,
       message: message,
-      token: token,
       data: {
+        token: token,
         user: userObject
       }
     });

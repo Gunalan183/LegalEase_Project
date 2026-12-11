@@ -16,8 +16,8 @@ function AdminAppointments() {
   const fetchAppointments = async () => {
     try {
       setLoading(true);
-      const response = await api.get('/admin/appointments');
-      setAppointments(response.data.appointments);
+      const response = await api.get('/appointments');
+      setAppointments(response.data.data.appointments);
     } catch (error) {
       toast.error('Failed to load appointments');
       console.error('Error fetching appointments:', error);
@@ -48,9 +48,10 @@ function AdminAppointments() {
   };
 
   const filteredAppointments = appointments.filter(apt => {
-    const matchesSearch = apt.client.fullName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         apt.lawyer.fullName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         apt.caseType.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = apt.clientId?.fullName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         apt.lawyerId?.fullName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         apt.consultationType?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         apt.reason?.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = statusFilter === 'all' || apt.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
@@ -167,12 +168,15 @@ function AdminAppointments() {
             <div className="flex items-start justify-between mb-4">
               <div className="flex-1">
                 <div className="flex items-center gap-3 mb-2">
-                  <h3 className="text-lg font-semibold text-gray-900">{apt.caseType}</h3>
+                  <h3 className="text-lg font-semibold text-gray-900">{apt.consultationType || 'Consultation'}</h3>
                   <span className={`px-3 py-1 rounded-full text-xs font-medium flex items-center gap-1 ${getStatusColor(apt.status)}`}>
                     {getStatusIcon(apt.status)}
                     {apt.status.charAt(0).toUpperCase() + apt.status.slice(1)}
                   </span>
                 </div>
+                {apt.reason && (
+                  <p className="text-sm text-gray-600 line-clamp-2">{apt.reason}</p>
+                )}
               </div>
               <div className="text-right">
                 <p className="text-sm text-gray-600">Appointment Date</p>
@@ -184,10 +188,7 @@ function AdminAppointments() {
                   })}
                 </p>
                 <p className="text-sm text-gray-600">
-                  {new Date(apt.appointmentDate).toLocaleTimeString('en-US', {
-                    hour: '2-digit',
-                    minute: '2-digit'
-                  })}
+                  {apt.timeSlot?.start} - {apt.timeSlot?.end}
                 </p>
               </div>
             </div>
@@ -196,15 +197,21 @@ function AdminAppointments() {
               {/* Client Info */}
               <div className="border-l-4 border-blue-500 pl-4">
                 <p className="text-xs text-gray-500 mb-1">CLIENT</p>
-                <p className="font-semibold text-gray-900 mb-1">{apt.client.fullName}</p>
-                <p className="text-sm text-gray-600">{apt.client.email}</p>
+                <p className="font-semibold text-gray-900 mb-1">{apt.clientId?.fullName || 'N/A'}</p>
+                <p className="text-sm text-gray-600">{apt.clientId?.email || 'N/A'}</p>
+                {apt.clientId?.phone && (
+                  <p className="text-sm text-gray-600">{apt.clientId.phone}</p>
+                )}
               </div>
 
               {/* Lawyer Info */}
               <div className="border-l-4 border-purple-500 pl-4">
                 <p className="text-xs text-gray-500 mb-1">LAWYER</p>
-                <p className="font-semibold text-gray-900 mb-1">{apt.lawyer.fullName}</p>
-                <p className="text-sm text-gray-600">{apt.lawyer.specialization}</p>
+                <p className="font-semibold text-gray-900 mb-1">{apt.lawyerId?.fullName || 'N/A'}</p>
+                <p className="text-sm text-gray-600">{apt.lawyerId?.email || 'N/A'}</p>
+                {apt.fee && (
+                  <p className="text-sm text-gray-600 font-medium mt-1">Fee: ₹{apt.fee}</p>
+                )}
               </div>
             </div>
 

@@ -166,8 +166,8 @@ const lawyerSchema = new mongoose.Schema({
   timestamps: true
 });
 
-// Index for faster searches
-lawyerSchema.index({ userId: 1 });
+// Indexes for faster searches
+// Note: userId index is automatic due to unique: true constraint
 lawyerSchema.index({ specialization: 1 });
 lawyerSchema.index({ verificationStatus: 1 });
 lawyerSchema.index({ 'rating.average': -1 });

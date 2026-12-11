@@ -300,6 +300,32 @@ export const getLawyerById = async (req, res, next) => {
 };
 
 /**
+ * @desc    Get lawyer by User ID
+ * @route   GET /api/lawyers/user/:userId
+ * @access  Public
+ */
+export const getLawyerByUserId = async (req, res, next) => {
+  try {
+    const lawyer = await Lawyer.findOne({ userId: req.params.userId })
+      .populate('userId', 'fullName email phone address');
+    
+    if (!lawyer) {
+      return sendError(res, 404, 'Lawyer not found');
+    }
+    
+    // Only show verified lawyers to public
+    if (lawyer.verificationStatus !== 'verified' && req.user?.role !== 'admin') {
+      return sendError(res, 403, 'This lawyer profile is not available');
+    }
+    
+    return sendSuccess(res, 200, 'Lawyer retrieved successfully', { lawyer });
+  } catch (error) {
+    console.error('Get Lawyer By User ID Error:', error);
+    next(error);
+  }
+};
+
+/**
  * @desc    Get pending lawyers for admin verification
  * @route   GET /api/lawyers/admin/pending
  * @access  Private (Admin only)

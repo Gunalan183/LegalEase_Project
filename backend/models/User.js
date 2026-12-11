@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import bcrypt from 'bcryptjs';
 
 /**
  * User Schema
@@ -32,6 +33,17 @@ const userSchema = new mongoose.Schema({
     match: [/^[0-9]{10}$/, 'Please provide a valid 10-digit phone number']
   },
   
+  password: {
+    type: String,
+    required: function() {
+      // Password is only required for non-OTP registrations
+      // For OTP-based registrations, we'll generate a password automatically
+      return false;
+    },
+    minlength: [6, 'Password must be at least 6 characters'],
+    select: false // Don't include password in queries by default
+  },
+  
   role: {
     type: String,
     enum: {
@@ -47,6 +59,11 @@ const userSchema = new mongoose.Schema({
       // Auto-verify clients, but lawyers need admin verification
       return this.role === 'client';
     }
+  },
+  
+  isEmailVerified: {
+    type: Boolean,
+    default: false
   },
   
   isActive: {
@@ -74,9 +91,15 @@ const userSchema = new mongoose.Schema({
   timestamps: true // Adds createdAt and updatedAt automatically
 });
 
+// Method to compare password for login
+userSchema.methods.comparePassword = async function(candidatePassword) {
+  return await bcrypt.compare(candidatePassword, this.password);
+};
+
 // Method to get user object without sensitive data
 userSchema.methods.toSafeObject = function() {
   const userObject = this.toObject();
+  delete userObject.password;
   return userObject;
 };
 

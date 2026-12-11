@@ -106,12 +106,21 @@ export const verifyRegistrationOTP = async (req, res, next) => {
     otpRecord.isVerified = true;
     await otpRecord.save();
     
+    // Generate a secure random password for OTP-based registration
+    // User can reset it later if needed
+    const crypto = await import('crypto');
+    const randomPassword = crypto.randomBytes(32).toString('hex');
+    const bcrypt = await import('bcryptjs');
+    const hashedPassword = await bcrypt.hash(randomPassword, 10);
+    
     // Create user
     const user = await User.create({
       fullName,
       email,
       phone,
-      role: role || 'client'
+      password: hashedPassword,
+      role: role || 'client',
+      isEmailVerified: true // Email is verified via OTP
     });
     
     // If role is lawyer, create a blank profile to complete

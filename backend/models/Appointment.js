@@ -135,7 +135,7 @@ appointmentSchema.virtual('isUpcoming').get(function() {
 });
 
 // Pre-save middleware to set fee from lawyer profile
-appointmentSchema.pre('save', async function(next) {
+appointmentSchema.pre('save', async function() {
   if (this.isNew && !this.fee) {
     const Lawyer = mongoose.model('Lawyer');
     const lawyer = await Lawyer.findOne({ userId: this.lawyerId });
@@ -143,7 +143,6 @@ appointmentSchema.pre('save', async function(next) {
       this.fee = lawyer.consultationFee;
     }
   }
-  next();
 });
 
 // Method to check if appointment can be cancelled
