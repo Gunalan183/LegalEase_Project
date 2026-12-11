@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
-import { Send, Trash2, Bot, User, AlertCircle, Loader2, Sparkles } from 'lucide-react';
+import { Send, Trash2, Bot, User, AlertCircle, Loader2, Sparkles, Mic, MicOff } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
 import { askLegalAssistant } from '../../services/aiService';
 
@@ -11,10 +12,13 @@ const SUGGESTED_QUESTIONS = [
 ];
 
 function AIAssistant() {
+  const { i18n } = useTranslation();
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
+  const [listening, setListening] = useState(false);
   const bottomRef = useRef(null);
+  const recognitionRef = useRef(null);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -52,6 +56,50 @@ function AIAssistant() {
       sendMessage();
     }
   };
+
+  const toggleVoiceInput = () => {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (listening) {
+      recognitionRef.current?.stop();
+      return;
+    }
+
+    if (!SpeechRecognition) {
+      toast.error('Voice input is not supported in this browser. Try Chrome or Edge.');
+      return;
+    }
+
+    const recognition = new SpeechRecognition();
+    recognition.lang = i18n.language?.startsWith('ta') ? 'ta-IN' : 'en-IN';
+    recognition.interimResults = true;
+    recognition.continuous = false;
+
+    recognition.onresult = (event) => {
+      let transcript = '';
+      for (let i = 0; i < event.results.length; i++) {
+        transcript += event.results[i][0].transcript;
+      }
+      setInput(transcript);
+    };
+
+    recognition.onend = () => setListening(false);
+    recognition.onerror = (event) => {
+      setListening(false);
+      if (event.error !== 'aborted') {
+        toast.error('Voice recognition failed. Please try again.');
+      }
+    };
+
+    recognitionRef.current = recognition;
+    setListening(true);
+    recognition.start();
+  };
+
+  // Stop recognition on unmount
+  useEffect(() => {
+    return () => recognitionRef.current?.stop();
+  }, []);
 
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
@@ -164,6 +212,17 @@ function AIAssistant() {
               className="flex-1 resize-none max-h-32 px-4 py-3 bg-gray-50 border border-gray-300 rounded-xl text-sm text-gray-800 placeholder-gray-400 transition focus:outline-none focus:ring-2 focus:ring-gold-500/40 focus:border-gold-500"
             />
             <button
+              onClick={toggleVoiceInput}
+              className={`p-3 rounded-xl transition-all ${
+                listening
+                  ? 'bg-red-500 hover:bg-red-600 text-white animate-pulse shadow-lg shadow-red-500/30'
+                  : 'bg-white border border-gray-300 text-navy-700 hover:bg-navy-50'
+              }`}
+              title={listening ? 'Stop voice input' : 'Speak your question'}
+            >
+              {listening ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
+            </button>
+            <button
               onClick={() => sendMessage()}
               disabled={!input.trim() || loading}
               className="p-3 bg-navy-800 hover:bg-navy-900 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-xl transition-all shadow-md"
@@ -172,7 +231,7 @@ function AIAssistant() {
             </button>
           </div>
           <p className="text-xs text-gray-400 mt-2">
-            Press Enter to send · Shift+Enter for a new line · Responses are AI-generated general information
+            Press Enter to send · Shift+Enter for a new line{listening ? ' · Listening...' : ' · Click the mic to speak'} · Responses are AI-generated general information
           </p>
         </div>
       </div>
