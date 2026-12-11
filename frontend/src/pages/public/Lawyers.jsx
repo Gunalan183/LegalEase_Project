@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { MapPin, Search, Star } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { getLawyers, lawyerConstants } from '../../services/lawyerService';
@@ -13,12 +13,20 @@ const EXPERIENCE_OPTIONS = [
 ];
 
 const Lawyers = () => {
-  const [query, setQuery] = useState('');
-  const [specialization, setSpecialization] = useState('');
-  const [city, setCity] = useState('');
-  const [experience, setExperience] = useState('');
+  const [searchParams] = useSearchParams();
+  const [query, setQuery] = useState(searchParams.get('search') || '');
+  const [specialization, setSpecialization] = useState(searchParams.get('specialization') || '');
+  const [city, setCity] = useState(searchParams.get('city') || '');
+  const [experience, setExperience] = useState(searchParams.get('experience') || '');
   const [lawyers, setLawyers] = useState([]);
   const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    setQuery(searchParams.get('search') || '');
+    setSpecialization(searchParams.get('specialization') || '');
+    setCity(searchParams.get('city') || '');
+    setExperience(searchParams.get('experience') || '');
+  }, [searchParams]);
 
   useEffect(() => {
     const loadLawyers = async () => {

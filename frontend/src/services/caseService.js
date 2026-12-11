@@ -108,6 +108,51 @@ export const getClientCases = async () => {
   }
 };
 
+/**
+ * Get all documents for client
+ */
+export const getClientDocuments = async (filters = {}) => {
+  try {
+    const params = new URLSearchParams();
+    
+    if (filters.category) params.append('category', filters.category);
+    if (filters.search) params.append('search', filters.search);
+    
+    const response = await api.get(`/cases/client/documents?${params.toString()}`);
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || { message: 'Failed to get documents' };
+  }
+};
+
+/**
+ * Upload document to case
+ */
+export const uploadCaseDocument = async (caseId, formData) => {
+  try {
+    const response = await api.post(`/cases/${caseId}/documents`, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data'
+      }
+    });
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || { message: 'Failed to upload document' };
+  }
+};
+
+/**
+ * Delete document from case
+ */
+export const deleteCaseDocument = async (caseId, documentId) => {
+  try {
+    const response = await api.delete(`/cases/${caseId}/documents/${documentId}`);
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || { message: 'Failed to delete document' };
+  }
+};
+
 export default {
   getLawyerCases,
   getLawyerCaseStats,
@@ -116,5 +161,8 @@ export default {
   updateCase,
   deleteCase,
   addTimelineEntry,
-  getClientCases
+  getClientCases,
+  getClientDocuments,
+  uploadCaseDocument,
+  deleteCaseDocument
 };

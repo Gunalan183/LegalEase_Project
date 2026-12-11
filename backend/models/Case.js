@@ -81,6 +81,11 @@ const caseSchema = new mongoose.Schema({
       type: String,
       required: true
     },
+    category: {
+      type: String,
+      enum: ['property', 'contract', 'identity', 'court', 'general'],
+      default: 'general'
+    },
     uploadedBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User'

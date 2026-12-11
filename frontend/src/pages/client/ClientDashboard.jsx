@@ -1,9 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { 
-  Calendar, 
-  User, 
-  FileText, 
+import {
+  Calendar,
+  FileText,
   TrendingUp,
   Clock,
   CheckCircle,
@@ -13,8 +12,8 @@ import {
   Search,
   ArrowRight,
   MessageSquare,
-  Star,
-  MapPin
+  Scale,
+  Sparkles
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { getAppointments } from '../../services/appointmentService';
@@ -31,17 +30,12 @@ const ClientDashboard = () => {
   });
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    fetchAppointments();
-  }, []);
-
   const fetchAppointments = async () => {
     try {
-      setLoading(true);
       const response = await getAppointments({ limit: 5 });
       const appointmentsList = response.data.appointments || [];
       setAppointments(appointmentsList);
-      
+
       // Calculate stats
       const stats = {
         total: appointmentsList.length,
@@ -57,18 +51,25 @@ const ClientDashboard = () => {
     }
   };
 
+  useEffect(() => {
+    const timeoutId = setTimeout(() => {
+      fetchAppointments();
+    }, 0);
+    return () => clearTimeout(timeoutId);
+  }, []);
+
   const getStatusBadge = (status) => {
     const badges = {
-      pending: { icon: Clock, text: 'Pending', className: 'bg-amber-100 text-amber-700 border-amber-200' },
-      confirmed: { icon: CheckCircle, text: 'Confirmed', className: 'bg-emerald-100 text-emerald-700 border-emerald-200' },
-      completed: { icon: CheckCircle, text: 'Completed', className: 'bg-blue-100 text-blue-700 border-blue-200' },
-      cancelled: { icon: XCircle, text: 'Cancelled', className: 'bg-red-100 text-red-700 border-red-200' },
-      rejected: { icon: XCircle, text: 'Rejected', className: 'bg-red-100 text-red-700 border-red-200' }
+      pending: { icon: Clock, text: 'Pending', className: 'bg-amber-50 text-amber-700 border-amber-200' },
+      confirmed: { icon: CheckCircle, text: 'Confirmed', className: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+      completed: { icon: CheckCircle, text: 'Completed', className: 'bg-blue-50 text-blue-700 border-blue-200' },
+      cancelled: { icon: XCircle, text: 'Cancelled', className: 'bg-red-50 text-red-700 border-red-200' },
+      rejected: { icon: XCircle, text: 'Rejected', className: 'bg-red-50 text-red-700 border-red-200' }
     };
-    
+
     const badge = badges[status] || badges.pending;
     const Icon = badge.icon;
-    
+
     return (
       <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border ${badge.className}`}>
         <Icon className="w-3.5 h-3.5" />
@@ -84,165 +85,180 @@ const ClientDashboard = () => {
     return 'Good evening';
   };
 
+  const statCards = [
+    {
+      label: 'Total Appointments',
+      value: stats.total,
+      icon: Calendar,
+      chip: 'bg-blue-50 text-blue-600',
+      trend: TrendingUp,
+      trendClass: 'text-emerald-500'
+    },
+    {
+      label: 'Pending Review',
+      value: stats.pending,
+      icon: Clock,
+      chip: 'bg-amber-50 text-amber-600',
+      trend: null,
+      trendClass: ''
+    },
+    {
+      label: 'Confirmed',
+      value: stats.confirmed,
+      icon: CheckCircle,
+      chip: 'bg-emerald-50 text-emerald-600',
+      trend: null,
+      trendClass: ''
+    },
+    {
+      label: 'Completed',
+      value: stats.completed,
+      icon: FileText,
+      chip: 'bg-indigo-50 text-indigo-600',
+      trend: null,
+      trendClass: ''
+    }
+  ];
+
+  const quickActions = [
+    {
+      to: '/client/lawyers',
+      icon: Search,
+      title: 'Find a Lawyer',
+      description: 'Browse verified lawyers across all specializations',
+      chip: 'bg-navy-100 text-navy-700 group-hover:bg-navy-900 group-hover:text-white',
+      linkClass: 'text-navy-700 group-hover:text-navy-900'
+    },
+    {
+      to: '/client/appointments',
+      icon: Calendar,
+      title: 'My Appointments',
+      description: 'View, manage, and track all your consultations',
+      chip: 'bg-gold-100 text-gold-700 group-hover:bg-gold-500 group-hover:text-white',
+      linkClass: 'text-gold-600 group-hover:text-gold-700'
+    },
+    {
+      to: '/client/cases',
+      icon: Briefcase,
+      title: 'My Cases',
+      description: 'Track ongoing legal cases and their progress',
+      chip: 'bg-blue-100 text-blue-600 group-hover:bg-blue-500 group-hover:text-white',
+      linkClass: 'text-blue-600 group-hover:text-blue-700'
+    }
+  ];
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50/30 to-gray-50">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-navy-50/40 to-slate-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Welcome Section - More Personal */}
-        <div className="mb-8">
-          <div className="flex items-center justify-between flex-wrap gap-4">
-            <div>
-              <h1 className="text-3xl md:text-4xl font-bold text-navy-900 mb-2">
-                {getCurrentGreeting()}, {user?.fullName?.split(' ')[0]}! 👋
-              </h1>
-              <p className="text-gray-600 text-lg">Here's your legal consultation dashboard</p>
+        {/* Welcome banner */}
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-navy-900 via-navy-800 to-navy-700 text-white px-5 py-4 sm:px-7 sm:py-5 mb-8 shadow-lg shadow-navy-900/20">
+          <div className="absolute -top-16 -right-16 w-56 h-56 rounded-full bg-gold-500/15 blur-3xl" />
+          <div className="absolute -bottom-20 left-1/3 w-48 h-48 rounded-full bg-white/5 blur-3xl" />
+
+          <div className="relative flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div className="flex items-center gap-4">
+              <div className="w-11 h-11 rounded-xl bg-gold-500 flex items-center justify-center shadow-md shadow-gold-500/30 flex-shrink-0">
+                <Scale className="w-5 h-5 text-white" />
+              </div>
+              <div>
+                <p className="text-gold-300 text-xs font-semibold mb-0.5 inline-flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  {getCurrentGreeting()}
+                </p>
+                <h1 className="text-xl sm:text-2xl font-bold tracking-tight">
+                  {user?.fullName?.split(' ')[0] || 'there'}!
+                </h1>
+                <p className="text-navy-100/80 text-sm mt-0.5">Here's your legal consultation dashboard</p>
+              </div>
             </div>
+
             <Link
               to="/client/lawyers"
-              className="inline-flex items-center gap-2 bg-navy-900 text-white px-6 py-3 rounded-xl font-semibold hover:bg-navy-800 transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
+              className="inline-flex items-center justify-center gap-2 bg-gold-500 hover:bg-gold-400 text-navy-900 px-4 py-2 rounded-lg font-bold text-sm transition-all shadow-md shadow-gold-500/25 hover:shadow-lg self-start md:self-auto"
             >
-              <Search className="w-5 h-5" />
+              <Search className="w-4 h-4" />
               Find a Lawyer
             </Link>
           </div>
         </div>
 
-        {/* Stats Cards - More Visual */}
+        {/* Stats Cards */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-8">
-          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 hover:shadow-md transition-shadow">
-            <div className="flex items-center justify-between mb-4">
-              <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center">
-                <Calendar className="w-6 h-6 text-blue-600" />
+          {statCards.map(({ label, value, icon: Icon, chip, trend: TrendIcon, trendClass }) => (
+            <div
+              key={label}
+              className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 hover:shadow-md hover:-translate-y-0.5 transition-all"
+            >
+              <div className="flex items-center justify-between mb-4">
+                <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${chip}`}>
+                  <Icon className="w-6 h-6" />
+                </div>
+                {TrendIcon && <TrendIcon className={`w-5 h-5 ${trendClass}`} />}
               </div>
-              <TrendingUp className="w-5 h-5 text-green-500" />
+              <p className="text-sm text-slate-500 mb-1">{label}</p>
+              <p className="text-3xl font-bold text-navy-900">{value}</p>
             </div>
-            <p className="text-sm text-gray-600 mb-1">Total Appointments</p>
-            <p className="text-3xl font-bold text-navy-900">{stats.total}</p>
-          </div>
-
-          <div className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-2xl shadow-sm border border-amber-100 p-6 hover:shadow-md transition-shadow">
-            <div className="flex items-center justify-between mb-4">
-              <div className="w-12 h-12 bg-amber-100 rounded-xl flex items-center justify-center">
-                <Clock className="w-6 h-6 text-amber-600" />
-              </div>
-            </div>
-            <p className="text-sm text-amber-700 mb-1">Pending Review</p>
-            <p className="text-3xl font-bold text-amber-900">{stats.pending}</p>
-          </div>
-
-          <div className="bg-gradient-to-br from-emerald-50 to-green-50 rounded-2xl shadow-sm border border-emerald-100 p-6 hover:shadow-md transition-shadow">
-            <div className="flex items-center justify-between mb-4">
-              <div className="w-12 h-12 bg-emerald-100 rounded-xl flex items-center justify-center">
-                <CheckCircle className="w-6 h-6 text-emerald-600" />
-              </div>
-            </div>
-            <p className="text-sm text-emerald-700 mb-1">Confirmed</p>
-            <p className="text-3xl font-bold text-emerald-900">{stats.confirmed}</p>
-          </div>
-
-          <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl shadow-sm border border-blue-100 p-6 hover:shadow-md transition-shadow">
-            <div className="flex items-center justify-between mb-4">
-              <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center">
-                <FileText className="w-6 h-6 text-blue-600" />
-              </div>
-            </div>
-            <p className="text-sm text-blue-700 mb-1">Completed</p>
-            <p className="text-3xl font-bold text-blue-900">{stats.completed}</p>
-          </div>
+          ))}
         </div>
 
-        {/* Quick Actions - More Engaging */}
+        {/* Quick Actions */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          <Link
-            to="/client/lawyers"
-            className="group bg-white rounded-2xl shadow-sm border border-gray-100 p-6 hover:shadow-xl hover:border-navy-200 transition-all relative overflow-hidden"
-          >
-            <div className="absolute top-0 right-0 w-32 h-32 bg-navy-100 rounded-full blur-3xl opacity-0 group-hover:opacity-100 transition-opacity -mr-16 -mt-16"></div>
-            <div className="relative">
-              <div className="w-14 h-14 bg-navy-100 rounded-xl flex items-center justify-center mb-4 group-hover:bg-navy-900 group-hover:scale-110 transition-all">
-                <Search className="w-7 h-7 text-navy-600 group-hover:text-white transition-colors" />
+          {quickActions.map(({ to, icon: Icon, title, description, chip, linkClass }) => (
+            <Link
+              key={to}
+              to={to}
+              className="group bg-white rounded-2xl border border-slate-100 shadow-sm p-6 hover:shadow-xl hover:border-navy-200 transition-all relative overflow-hidden"
+            >
+              <div className="absolute top-0 right-0 w-32 h-32 bg-navy-100/60 rounded-full blur-3xl opacity-0 group-hover:opacity-100 transition-opacity -mr-16 -mt-16"></div>
+              <div className="relative">
+                <div className={`w-14 h-14 rounded-xl flex items-center justify-center mb-4 transition-all ${chip}`}>
+                  <Icon className="w-7 h-7" />
+                </div>
+                <h3 className="text-xl font-bold text-navy-900 mb-2">{title}</h3>
+                <p className="text-slate-500 mb-4">{description}</p>
+                <div className={`flex items-center gap-2 font-semibold transition-all group-hover:gap-3 ${linkClass}`}>
+                  <span>Open</span>
+                  <ArrowRight className="w-4 h-4" />
+                </div>
               </div>
-              <h3 className="text-xl font-bold text-navy-900 mb-2 group-hover:text-navy-700 transition-colors">Find a Lawyer</h3>
-              <p className="text-gray-600 mb-4">Browse 500+ verified lawyers across all specializations</p>
-              <div className="flex items-center gap-2 text-navy-600 font-semibold group-hover:gap-3 transition-all">
-                <span>Start searching</span>
-                <ArrowRight className="w-4 h-4" />
-              </div>
-            </div>
-          </Link>
-
-          <Link
-            to="/client/appointments"
-            className="group bg-white rounded-2xl shadow-sm border border-gray-100 p-6 hover:shadow-xl hover:border-gold-200 transition-all relative overflow-hidden"
-          >
-            <div className="absolute top-0 right-0 w-32 h-32 bg-gold-100 rounded-full blur-3xl opacity-0 group-hover:opacity-100 transition-opacity -mr-16 -mt-16"></div>
-            <div className="relative">
-              <div className="w-14 h-14 bg-gold-100 rounded-xl flex items-center justify-center mb-4 group-hover:bg-gold-500 group-hover:scale-110 transition-all">
-                <Calendar className="w-7 h-7 text-gold-600 group-hover:text-white transition-colors" />
-              </div>
-              <h3 className="text-xl font-bold text-navy-900 mb-2 group-hover:text-gold-700 transition-colors">My Appointments</h3>
-              <p className="text-gray-600 mb-4">View, manage, and track all your consultations</p>
-              <div className="flex items-center gap-2 text-gold-600 font-semibold group-hover:gap-3 transition-all">
-                <span>View appointments</span>
-                <ArrowRight className="w-4 h-4" />
-              </div>
-            </div>
-          </Link>
-
-          <Link
-            to="/client/cases"
-            className="group bg-white rounded-2xl shadow-sm border border-gray-100 p-6 hover:shadow-xl hover:border-blue-200 transition-all relative overflow-hidden"
-          >
-            <div className="absolute top-0 right-0 w-32 h-32 bg-blue-100 rounded-full blur-3xl opacity-0 group-hover:opacity-100 transition-opacity -mr-16 -mt-16"></div>
-            <div className="relative">
-              <div className="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center mb-4 group-hover:bg-blue-500 group-hover:scale-110 transition-all">
-                <Briefcase className="w-7 h-7 text-blue-600 group-hover:text-white transition-colors" />
-              </div>
-              <h3 className="text-xl font-bold text-navy-900 mb-2 group-hover:text-blue-700 transition-colors">My Cases</h3>
-              <p className="text-gray-600 mb-4">Track ongoing legal cases and their progress</p>
-              <div className="flex items-center gap-2 text-blue-600 font-semibold group-hover:gap-3 transition-all">
-                <span>View cases</span>
-                <ArrowRight className="w-4 h-4" />
-              </div>
-            </div>
-          </Link>
+            </Link>
+          ))}
         </div>
 
-        {/* Recent Appointments - More Visual */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100">
-          <div className="p-6 border-b border-gray-100">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-2xl font-bold text-navy-900 mb-1">Recent Appointments</h2>
-                <p className="text-sm text-gray-600">Your latest consultations and bookings</p>
-              </div>
-              <Link 
-                to="/client/appointments" 
-                className="inline-flex items-center gap-2 text-navy-600 hover:text-navy-800 font-semibold transition-colors group"
-              >
-                <span>View All</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </Link>
+        {/* Recent Appointments */}
+        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+          <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between">
+            <div>
+              <h2 className="text-2xl font-bold text-navy-900">Recent Appointments</h2>
+              <p className="text-sm text-slate-500 mt-0.5">Your latest consultations and bookings</p>
             </div>
+            <Link
+              to="/client/appointments"
+              className="inline-flex items-center gap-1.5 text-navy-700 hover:text-navy-900 font-semibold transition-colors group"
+            >
+              <span>View All</span>
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            </Link>
           </div>
 
           <div className="p-6">
             {loading ? (
-              <div className="flex flex-col items-center justify-center py-12">
+              <div className="flex flex-col items-center justify-center py-14">
                 <Loader2 className="w-10 h-10 animate-spin text-navy-600 mb-4" />
-                <p className="text-gray-600">Loading your appointments...</p>
+                <p className="text-slate-500">Loading your appointments...</p>
               </div>
             ) : appointments.length === 0 ? (
-              <div className="text-center py-12">
-                <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <Calendar className="w-10 h-10 text-gray-400" />
+              <div className="text-center py-14">
+                <div className="w-20 h-20 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <Calendar className="w-10 h-10 text-slate-400" />
                 </div>
                 <h3 className="text-xl font-bold text-navy-900 mb-2">No Appointments Yet</h3>
-                <p className="text-gray-600 mb-6 max-w-md mx-auto">
+                <p className="text-slate-500 mb-6 max-w-md mx-auto">
                   Ready to get legal help? Browse our verified lawyers and book your first consultation.
                 </p>
-                <Link 
-                  to="/client/lawyers" 
-                  className="inline-flex items-center gap-2 bg-navy-900 text-white px-6 py-3 rounded-xl font-semibold hover:bg-navy-800 transition-all shadow-md hover:shadow-lg"
+                <Link
+                  to="/client/lawyers"
+                  className="inline-flex items-center gap-2 bg-navy-800 hover:bg-navy-900 text-white px-6 py-3 rounded-xl font-semibold transition-all shadow-md hover:shadow-lg"
                 >
                   <Search className="w-5 h-5" />
                   Find a Lawyer
@@ -251,25 +267,25 @@ const ClientDashboard = () => {
             ) : (
               <div className="space-y-4">
                 {appointments.map((appointment) => (
-                  <div 
-                    key={appointment._id} 
-                    className="group border-2 border-gray-100 rounded-xl p-5 hover:border-navy-200 hover:shadow-md transition-all bg-gradient-to-br from-white to-gray-50/50"
+                  <div
+                    key={appointment._id}
+                    className="group border border-slate-200 rounded-2xl p-5 hover:border-navy-300 hover:shadow-md transition-all bg-gradient-to-br from-white to-slate-50/60"
                   >
-                    <div className="flex items-start justify-between mb-4">
-                      <div className="flex items-start gap-4 flex-1">
-                        <div className="w-12 h-12 bg-gradient-to-br from-navy-600 to-navy-800 rounded-xl flex items-center justify-center text-white font-bold text-lg flex-shrink-0 group-hover:scale-110 transition-transform">
+                    <div className="flex items-start justify-between mb-4 gap-3">
+                      <div className="flex items-start gap-4 flex-1 min-w-0">
+                        <div className="w-12 h-12 bg-gradient-to-br from-navy-700 to-navy-900 rounded-xl flex items-center justify-center text-white font-bold text-lg flex-shrink-0 group-hover:scale-105 transition-transform">
                           {appointment.lawyerId?.fullName?.charAt(0).toUpperCase() || 'L'}
                         </div>
-                        <div className="flex-1">
-                          <h3 className="font-bold text-lg text-navy-900 mb-1">
+                        <div className="flex-1 min-w-0">
+                          <h3 className="font-bold text-lg text-navy-900 mb-1 truncate">
                             {appointment.lawyerId?.fullName || 'Lawyer'}
                           </h3>
-                          <div className="flex items-center gap-2 text-sm text-gray-600 mb-2">
-                            <MessageSquare className="w-4 h-4" />
-                            <span>{appointment.consultationType}</span>
+                          <div className="flex items-center gap-2 text-sm text-slate-500 mb-2">
+                            <MessageSquare className="w-4 h-4 flex-shrink-0" />
+                            <span className="capitalize">{appointment.consultationType}</span>
                           </div>
-                          <p className="text-sm text-gray-700 line-clamp-1">
-                            <span className="font-medium">Reason:</span> {appointment.reason}
+                          <p className="text-sm text-slate-600 line-clamp-1">
+                            <span className="font-medium text-slate-700">Reason:</span> {appointment.reason}
                           </p>
                         </div>
                       </div>
@@ -277,31 +293,31 @@ const ClientDashboard = () => {
                         {getStatusBadge(appointment.status)}
                       </div>
                     </div>
-                    
-                    <div className="flex flex-wrap gap-4 pt-4 border-t border-gray-100">
+
+                    <div className="flex flex-wrap gap-4 pt-4 border-t border-slate-100">
                       <div className="flex items-center gap-2 text-sm">
-                        <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
+                        <div className="w-8 h-8 bg-blue-50 rounded-lg flex items-center justify-center">
                           <Calendar className="w-4 h-4 text-blue-600" />
                         </div>
                         <div>
-                          <p className="text-xs text-gray-500">Date</p>
-                          <p className="font-semibold text-gray-900">
-                            {new Date(appointment.appointmentDate).toLocaleDateString('en-US', { 
-                              month: 'short', 
+                          <p className="text-xs text-slate-400">Date</p>
+                          <p className="font-semibold text-slate-800">
+                            {new Date(appointment.appointmentDate).toLocaleDateString('en-US', {
+                              month: 'short',
                               day: 'numeric',
                               year: 'numeric'
                             })}
                           </p>
                         </div>
                       </div>
-                      
+
                       <div className="flex items-center gap-2 text-sm">
-                        <div className="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center">
+                        <div className="w-8 h-8 bg-purple-50 rounded-lg flex items-center justify-center">
                           <Clock className="w-4 h-4 text-purple-600" />
                         </div>
                         <div>
-                          <p className="text-xs text-gray-500">Time</p>
-                          <p className="font-semibold text-gray-900">
+                          <p className="text-xs text-slate-400">Time</p>
+                          <p className="font-semibold text-slate-800">
                             {appointment.timeSlot.start} - {appointment.timeSlot.end}
                           </p>
                         </div>
@@ -309,12 +325,12 @@ const ClientDashboard = () => {
 
                       {appointment.fee && (
                         <div className="flex items-center gap-2 text-sm ml-auto">
-                          <div className="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center">
-                            <span className="text-green-600 font-bold text-xs">₹</span>
+                          <div className="w-8 h-8 bg-emerald-50 rounded-lg flex items-center justify-center">
+                            <span className="text-emerald-600 font-bold text-xs">₹</span>
                           </div>
                           <div>
-                            <p className="text-xs text-gray-500">Fee</p>
-                            <p className="font-semibold text-gray-900">₹{appointment.fee}</p>
+                            <p className="text-xs text-slate-400">Fee</p>
+                            <p className="font-semibold text-slate-800">₹{appointment.fee}</p>
                           </div>
                         </div>
                       )}

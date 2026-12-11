@@ -1,4 +1,4 @@
-import { useCallback, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useState, useEffect } from 'react';
 import { 
   login as loginService,
   register as registerService,
@@ -11,7 +11,7 @@ import {
 } from '../services/authService';
 import toast from 'react-hot-toast';
 
-import AuthContext from './AuthContextValue';
+const AuthContext = createContext();
 
 /**
  * Auth Provider Component
@@ -22,10 +22,15 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
 
+  // Initialize auth state on mount
+  useEffect(() => {
+    initializeAuth();
+  }, []);
+
   /**
    * Initialize authentication state
    */
-  const initializeAuth = useCallback(async () => {
+  const initializeAuth = async () => {
     try {
       if (checkAuth()) {
         // Get stored user data
@@ -48,12 +53,7 @@ export const AuthProvider = ({ children }) => {
     } finally {
       setLoading(false);
     }
-  }, []);
-
-  // Initialize auth state on mount
-  useEffect(() => {
-    Promise.resolve().then(initializeAuth);
-  }, [initializeAuth]);
+  };
 
   /**
    * Apply a successful auth API response to React state.
@@ -178,9 +178,12 @@ export const AuthProvider = ({ children }) => {
  */
 export const useAuth = () => {
   const context = useContext(AuthContext);
+  
   if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider');
+    throw new Error('useAuth must be used within AuthProvider');
   }
+  
   return context;
 };
 
+export default AuthContext;

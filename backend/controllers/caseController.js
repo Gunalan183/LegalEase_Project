@@ -1,6 +1,8 @@
 import Case from '../models/Case.js';
 import User from '../models/User.js';
 import { sendSuccess, sendError } from '../utils/response.js';
+import cloudinary from '../config/cloudinary.js';
+import fs from 'fs';
 
 /**
  * @desc    Get all cases for lawyer
@@ -310,6 +312,201 @@ export const getClientCases = async (req, res, next) => {
     return sendSuccess(res, 200, 'Cases retrieved successfully', { cases });
   } catch (error) {
     console.error('Get Client Cases Error:', error);
+    next(error);
+  }
+};
+
+/**
+ * @desc    Upload document to case
+ * @route   POST /api/cases/:id/documents
+ * @access  Private
+ */
+export const uploadCaseDocument = async (req, res, next) => {
+  try {
+    const { category, name } = req.body;
+    
+    if (!req.file) {
+      return sendError(res, 400, 'Please upload a file');
+    }
+    
+    const caseItem = await Case.findById(req.params.id);
+    
+    if (!caseItem) {
+      // Clean up uploaded file
+      if (req.file && req.file.path) {
+        fs.unlinkSync(req.file.path);
+      }
+      return sendError(res, 404, 'Case not found');
+    }
+    
+    // Check access - only case participants can upload
+    if (caseItem.clientId.toString() !== req.user._id.toString() &&
+        caseItem.lawyerId.toString() !== req.user._id.toString() &&
+        req.user.role !== 'admin') {
+      // Clean up uploaded file
+      if (req.file && req.file.path) {
+        fs.unlinkSync(req.file.path);
+      }
+      return sendError(res, 403, 'Access denied');
+    }
+    
+    // Upload to Cloudinary
+    const result = await cloudinary.uploader.upload(req.file.path, {
+      folder: 'legalease/case-documents',
+      resource_type: 'auto',
+      access_mode: 'public'
+    });
+    
+    // Clean up local file
+    fs.unlinkSync(req.file.path);
+    
+    // Add document to case
+    const documentName = name || req.file.originalname;
+    caseItem.documents.push({
+      name: documentName,
+      url: result.secure_url,
+      category: category || 'general',
+      uploadedBy: req.user._id
+    });
+    
+    await caseItem.save();
+    
+    const newDocument = caseItem.documents[caseItem.documents.length - 1];
+    
+    return sendSuccess(res, 200, 'Document uploaded successfully', { 
+      document: newDocument 
+    });
+  } catch (error) {
+    // Clean up file on error
+    if (req.file && req.file.path) {
+      try {
+        fs.unlinkSync(req.file.path);
+      } catch (unlinkError) {
+        console.error('Error cleaning up file:', unlinkError);
+      }
+    }
+    console.error('Upload Document Error:', error);
+    next(error);
+  }
+};
+
+/**
+ * @desc    Get all documents for client (from all their cases)
+ * @route   GET /api/cases/client/documents
+ * @access  Private (Client only)
+ */
+export const getClientDocuments = async (req, res, next) => {
+  try {
+    const { category, search } = req.query;
+    
+    // Find all cases for this client
+    const cases = await Case.find({ clientId: req.user._id })
+      .select('caseId title documents')
+      .populate('documents.uploadedBy', 'fullName');
+    
+    // Extract all documents with case information
+    let allDocuments = [];
+    
+    cases.forEach(caseItem => {
+      if (caseItem.documents && caseItem.documents.length > 0) {
+        caseItem.documents.forEach(doc => {
+          allDocuments.push({
+            _id: doc._id,
+            name: doc.name,
+            url: doc.url,
+            category: doc.category || 'general',
+            caseId: caseItem._id,
+            caseNumber: caseItem.caseId,
+            caseTitle: caseItem.title,
+            uploadedBy: doc.uploadedBy,
+            uploadedAt: doc.uploadedAt,
+            // Calculate file size from URL or set default
+            size: 0 // Will be calculated on frontend or can be stored
+          });
+        });
+      }
+    });
+    
+    // Apply filters
+    if (category && category !== 'all') {
+      allDocuments = allDocuments.filter(doc => doc.category === category);
+    }
+    
+    if (search) {
+      const searchLower = search.toLowerCase();
+      allDocuments = allDocuments.filter(doc => 
+        doc.name.toLowerCase().includes(searchLower) ||
+        (doc.caseNumber && doc.caseNumber.toLowerCase().includes(searchLower)) ||
+        (doc.caseTitle && doc.caseTitle.toLowerCase().includes(searchLower))
+      );
+    }
+    
+    // Sort by upload date (newest first)
+    allDocuments.sort((a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt));
+    
+    return sendSuccess(res, 200, 'Documents retrieved successfully', { 
+      documents: allDocuments,
+      total: allDocuments.length 
+    });
+  } catch (error) {
+    console.error('Get Client Documents Error:', error);
+    next(error);
+  }
+};
+
+/**
+ * @desc    Delete document from case
+ * @route   DELETE /api/cases/:caseId/documents/:documentId
+ * @access  Private
+ */
+export const deleteCaseDocument = async (req, res, next) => {
+  try {
+    const { caseId, documentId } = req.params;
+    
+    const caseItem = await Case.findById(caseId);
+    
+    if (!caseItem) {
+      return sendError(res, 404, 'Case not found');
+    }
+    
+    // Check access - only case participants can delete
+    if (caseItem.clientId.toString() !== req.user._id.toString() &&
+        caseItem.lawyerId.toString() !== req.user._id.toString() &&
+        req.user.role !== 'admin') {
+      return sendError(res, 403, 'Access denied');
+    }
+    
+    const docIndex = caseItem.documents.findIndex(
+      doc => doc._id.toString() === documentId
+    );
+    
+    if (docIndex === -1) {
+      return sendError(res, 404, 'Document not found');
+    }
+    
+    const documentUrl = caseItem.documents[docIndex].url;
+    
+    // Extract public_id from Cloudinary URL
+    try {
+      const urlParts = documentUrl.split('/');
+      const fileName = urlParts[urlParts.length - 1];
+      const fileNameWithoutExt = fileName.split('.')[0];
+      const publicId = `legalease/case-documents/${fileNameWithoutExt}`;
+      
+      // Delete from Cloudinary
+      await cloudinary.uploader.destroy(publicId);
+    } catch (cloudinaryError) {
+      console.error('Cloudinary deletion error:', cloudinaryError);
+      // Continue with database deletion even if Cloudinary fails
+    }
+    
+    // Remove from database
+    caseItem.documents.splice(docIndex, 1);
+    await caseItem.save();
+    
+    return sendSuccess(res, 200, 'Document deleted successfully');
+  } catch (error) {
+    console.error('Delete Document Error:', error);
     next(error);
   }
 };
