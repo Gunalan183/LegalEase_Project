@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import {
   Scale,
   LayoutDashboard,
@@ -51,12 +51,39 @@ const navByRole = {
 const DashboardLayout = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [open, setOpen] = useState(false);
   const [showNotes, setShowNotes] = useState(false);
   const [notes, setNotes] = useState(getNotifications());
 
   const items = navByRole[user?.role] || navByRole.client;
   const unread = notes.filter((n) => !n.read).length;
+
+  // Get current page title based on route
+  const getCurrentPageTitle = () => {
+    const path = location.pathname;
+    
+    // Find matching nav item
+    const currentItem = items.find(item => {
+      if (item.to === path) return true;
+      // Check if current path starts with the nav item path (for nested routes)
+      if (path.startsWith(item.to) && item.to !== '/') return true;
+      return false;
+    });
+
+    if (currentItem) {
+      return currentItem.label;
+    }
+
+    // Fallback: Extract page name from path
+    const segments = path.split('/').filter(Boolean);
+    if (segments.length > 1) {
+      const pageName = segments[segments.length - 1];
+      return pageName.charAt(0).toUpperCase() + pageName.slice(1).replace(/-/g, ' ');
+    }
+
+    return 'Dashboard';
+  };
 
   const handleLogout = async () => {
     await logout();
@@ -80,11 +107,11 @@ const DashboardLayout = () => {
       )}
 
       <aside
-        className={`fixed lg:static z-40 inset-y-0 left-0 w-72 bg-navy-900 text-white transform transition-transform lg:translate-x-0 ${
+        className={`fixed lg:fixed z-40 inset-y-0 left-0 w-72 bg-navy-900 text-white transform transition-transform lg:translate-x-0 flex flex-col ${
           open ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="h-16 px-5 flex items-center justify-between border-b border-white/10">
+        <div className="h-16 px-5 flex items-center justify-between border-b border-white/10 flex-shrink-0">
           <Link to="/" className="flex items-center space-x-2">
             <div className="bg-gold-500 p-2 rounded-lg">
               <Scale className="w-5 h-5 text-white" />
@@ -96,13 +123,13 @@ const DashboardLayout = () => {
           </button>
         </div>
 
-        <div className="px-5 py-4 border-b border-white/10">
+        <div className="px-5 py-4 border-b border-white/10 flex-shrink-0">
           <p className="text-sm text-gray-300">Signed in as</p>
           <p className="font-semibold truncate">{user?.fullName}</p>
           <p className="text-xs text-gold-400 capitalize mt-1">{user?.role}</p>
         </div>
 
-        <nav className="p-4 space-y-1">
+        <nav className="p-4 space-y-1 overflow-y-auto flex-1">
           {items.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
@@ -121,12 +148,14 @@ const DashboardLayout = () => {
         </nav>
       </aside>
 
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex-1 flex flex-col min-w-0 lg:ml-72">
         <header className="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-4 sm:px-6">
           <button className="lg:hidden text-navy-800" onClick={() => setOpen(true)}>
             <Menu className="w-6 h-6" />
           </button>
-          <p className="hidden sm:block text-sm text-gray-500">Legal information & case workspace</p>
+          <div className="hidden sm:block">
+            <p className="text-lg font-semibold text-navy-900">{getCurrentPageTitle()}</p>
+          </div>
           <div className="flex items-center gap-3 ml-auto">
             <div className="relative">
               <button

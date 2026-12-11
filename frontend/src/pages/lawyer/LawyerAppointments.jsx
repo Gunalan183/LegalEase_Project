@@ -140,19 +140,19 @@ const LawyerAppointments = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
-      <div className="max-w-7xl mx-auto">
+    <div className="min-h-screen bg-gray-50">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">My Appointments</h1>
-          <p className="text-gray-600">Manage your client appointments</p>
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">Appointments</h1>
+          <p className="text-gray-600">Manage your client appointments and schedule</p>
         </div>
 
         {/* Filter Tabs */}
-        <div className="bg-white rounded-lg shadow-md mb-6">
+        <div className="bg-white border border-gray-200 rounded-lg shadow-sm mb-6">
           <div className="flex border-b border-gray-200 overflow-x-auto">
             {[
-              { id: 'all', label: 'All' },
+              { id: 'all', label: 'All', count: appointments.length },
               { id: 'pending', label: 'Pending' },
               { id: 'confirmed', label: 'Confirmed' },
               { id: 'completed', label: 'Completed' },
@@ -161,10 +161,10 @@ const LawyerAppointments = () => {
               <button
                 key={tab.id}
                 onClick={() => setFilterStatus(tab.id)}
-                className={`px-6 py-4 font-medium text-sm border-b-2 whitespace-nowrap ${
+                className={`px-6 py-3.5 font-medium text-sm border-b-2 whitespace-nowrap transition-colors ${
                   filterStatus === tab.id
-                    ? 'border-navy-600 text-navy-600'
-                    : 'border-transparent text-gray-500 hover:text-gray-700'
+                    ? 'border-navy-600 text-navy-600 bg-navy-50/50'
+                    : 'border-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-50'
                 }`}
               >
                 {tab.label}
@@ -175,16 +175,19 @@ const LawyerAppointments = () => {
 
         {/* Appointments List */}
         {loading ? (
-          <div className="flex justify-center py-16">
-            <Loader2 className="w-12 h-12 animate-spin text-navy-600" />
+          <div className="flex flex-col items-center justify-center py-16">
+            <Loader2 className="w-10 h-10 animate-spin text-navy-600 mb-3" />
+            <p className="text-gray-600">Loading appointments...</p>
           </div>
         ) : appointments.length === 0 ? (
-          <div className="bg-white rounded-lg shadow-md p-12 text-center">
-            <Calendar className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-            <h3 className="text-xl font-semibold text-gray-900 mb-2">No Appointments Found</h3>
-            <p className="text-gray-600">
+          <div className="bg-white border border-gray-200 rounded-lg shadow-sm p-12 text-center">
+            <div className="bg-gray-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+              <Calendar className="w-8 h-8 text-gray-400" />
+            </div>
+            <h3 className="text-lg font-semibold text-gray-900 mb-2">No Appointments Found</h3>
+            <p className="text-gray-600 text-sm">
               {filterStatus === 'all' 
-                ? 'No appointments scheduled yet'
+                ? 'You have no appointments scheduled yet'
                 : `No ${filterStatus} appointments`
               }
             </p>
@@ -196,98 +199,111 @@ const LawyerAppointments = () => {
               const appointmentPast = isPast(appointment);
               
               return (
-                <div key={appointment._id} className="bg-white rounded-lg shadow-md overflow-hidden">
+                <div key={appointment._id} className="bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-shadow">
                   <div className="p-6">
-                    <div className="flex items-start justify-between mb-4">
-                      <div className="flex items-start space-x-4">
-                        <div className="bg-navy-100 p-3 rounded-full">
+                    {/* Header Row */}
+                    <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-5">
+                      <div className="flex items-start gap-4">
+                        <div className="bg-navy-100 p-3 rounded-lg flex-shrink-0">
                           <User className="w-6 h-6 text-navy-600" />
                         </div>
                         <div>
-                          <h3 className="text-lg font-bold text-gray-900 mb-1">
+                          <h3 className="text-lg font-semibold text-gray-900 mb-1">
                             {appointment.clientId?.fullName}
                           </h3>
-                          <p className="text-sm text-gray-600">{appointment.clientId?.email}</p>
-                          <p className="text-sm text-gray-600">{appointment.clientId?.phone}</p>
+                          <div className="space-y-0.5">
+                            <p className="text-sm text-gray-600">{appointment.clientId?.email}</p>
+                            <p className="text-sm text-gray-600">{appointment.clientId?.phone}</p>
+                          </div>
                         </div>
                       </div>
                       {getStatusBadge(appointment.status)}
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
-                      <div className="flex items-center space-x-2">
-                        <Calendar className="w-5 h-5 text-gray-400" />
-                        <div>
-                          <p className="text-xs text-gray-600">Date</p>
-                          <p className="font-medium text-sm">
-                            {new Date(appointment.appointmentDate).toLocaleDateString('en-US', {
-                              month: 'short',
-                              day: 'numeric',
-                              year: 'numeric'
-                            })}
-                          </p>
+                    {/* Appointment Details Grid */}
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-5 pb-5 border-b border-gray-100">
+                      <div>
+                        <div className="flex items-center gap-2 text-gray-500 mb-1">
+                          <Calendar className="w-4 h-4" />
+                          <span className="text-xs font-medium uppercase tracking-wide">Date</span>
                         </div>
-                      </div>
-
-                      <div className="flex items-center space-x-2">
-                        <Clock className="w-5 h-5 text-gray-400" />
-                        <div>
-                          <p className="text-xs text-gray-600">Time</p>
-                          <p className="font-medium text-sm">
-                            {appointment.timeSlot.start} - {appointment.timeSlot.end}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center space-x-2">
-                        <ConsultationIcon className="w-5 h-5 text-gray-400" />
-                        <div>
-                          <p className="text-xs text-gray-600">Type</p>
-                          <p className="font-medium text-sm">{appointment.consultationType}</p>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center space-x-2">
-                        <span className="text-lg">₹</span>
-                        <div>
-                          <p className="text-xs text-gray-600">Fee</p>
-                          <p className="font-medium text-sm">₹{appointment.fee}</p>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="mb-4 p-4 bg-gray-50 rounded-lg">
-                      <p className="text-sm text-gray-700 mb-2">
-                        <strong>Client's Reason:</strong> {appointment.reason}
-                      </p>
-                      {appointment.notes && (
-                        <p className="text-sm text-gray-700">
-                          <strong>Additional Notes:</strong> {appointment.notes}
+                        <p className="font-semibold text-gray-900 text-sm">
+                          {new Date(appointment.appointmentDate).toLocaleDateString('en-US', {
+                            month: 'short',
+                            day: 'numeric',
+                            year: 'numeric'
+                          })}
                         </p>
-                      )}
+                      </div>
+
+                      <div>
+                        <div className="flex items-center gap-2 text-gray-500 mb-1">
+                          <Clock className="w-4 h-4" />
+                          <span className="text-xs font-medium uppercase tracking-wide">Time</span>
+                        </div>
+                        <p className="font-semibold text-gray-900 text-sm">
+                          {appointment.timeSlot.start} - {appointment.timeSlot.end}
+                        </p>
+                      </div>
+
+                      <div>
+                        <div className="flex items-center gap-2 text-gray-500 mb-1">
+                          <ConsultationIcon className="w-4 h-4" />
+                          <span className="text-xs font-medium uppercase tracking-wide">Type</span>
+                        </div>
+                        <p className="font-semibold text-gray-900 text-sm">{appointment.consultationType}</p>
+                      </div>
+
+                      <div>
+                        <div className="flex items-center gap-2 text-gray-500 mb-1">
+                          <span className="text-sm font-bold">₹</span>
+                          <span className="text-xs font-medium uppercase tracking-wide">Fee</span>
+                        </div>
+                        <p className="font-semibold text-gray-900 text-sm">₹{appointment.fee}</p>
+                      </div>
                     </div>
 
+                    {/* Client's Reason */}
+                    <div className="mb-4">
+                      <label className="text-xs font-semibold text-gray-700 uppercase tracking-wide mb-2 block">
+                        Reason for Consultation
+                      </label>
+                      <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
+                        <p className="text-sm text-gray-700">{appointment.reason}</p>
+                        {appointment.notes && (
+                          <p className="text-sm text-gray-700 mt-2 pt-2 border-t border-gray-200">
+                            <span className="font-medium">Additional Notes:</span> {appointment.notes}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Lawyer Notes */}
                     {appointment.lawyerNotes && (
-                      <div className="mb-4 p-4 bg-blue-50 rounded-lg border border-blue-200">
-                        <p className="text-sm text-blue-900">
-                          <strong>Your Notes:</strong> {appointment.lawyerNotes}
-                        </p>
+                      <div className="mb-4">
+                        <label className="text-xs font-semibold text-gray-700 uppercase tracking-wide mb-2 block">
+                          Your Notes
+                        </label>
+                        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                          <p className="text-sm text-gray-900">{appointment.lawyerNotes}</p>
+                        </div>
                       </div>
                     )}
 
-                    <div className="flex justify-end space-x-3">
+                    {/* Action Buttons */}
+                    <div className="flex flex-wrap gap-3">
                       {appointment.status === 'pending' && (
                         <>
                           <button
                             onClick={() => handleConfirm(appointment._id)}
-                            className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors text-sm font-medium flex items-center"
+                            className="inline-flex items-center px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg transition-colors text-sm font-medium"
                           >
                             <Check className="w-4 h-4 mr-2" />
                             Confirm
                           </button>
                           <button
                             onClick={() => handleRejectClick(appointment)}
-                            className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors text-sm font-medium flex items-center"
+                            className="inline-flex items-center px-4 py-2 bg-white hover:bg-gray-50 text-gray-700 border border-gray-300 rounded-lg transition-colors text-sm font-medium"
                           >
                             <X className="w-4 h-4 mr-2" />
                             Reject
@@ -298,7 +314,7 @@ const LawyerAppointments = () => {
                       {appointment.status === 'confirmed' && appointmentPast && (
                         <button
                           onClick={() => handleCompleteClick(appointment)}
-                          className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors text-sm font-medium flex items-center"
+                          className="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors text-sm font-medium"
                         >
                           <FileText className="w-4 h-4 mr-2" />
                           Mark as Completed

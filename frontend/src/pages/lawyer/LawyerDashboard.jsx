@@ -10,7 +10,15 @@ import {
   AlertCircle,
   CheckCircle,
   XCircle,
-  Briefcase
+  Briefcase,
+  TrendingUp,
+  Award,
+  MapPin,
+  Phone,
+  Mail,
+  Clock,
+  Users,
+  ArrowRight
 } from 'lucide-react';
 import { getMyProfile, getLawyerStats } from '../../services/lawyerService';
 import toast from 'react-hot-toast';
@@ -46,19 +54,19 @@ const LawyerDashboard = () => {
 
     const badges = {
       pending: {
-        icon: AlertCircle,
+        icon: Clock,
         text: 'Verification Pending',
-        className: 'bg-yellow-100 text-yellow-800 border-yellow-300'
+        className: 'bg-amber-100/80 backdrop-blur-sm text-amber-800 border-amber-300'
       },
       verified: {
         icon: CheckCircle,
-        text: 'Verified',
-        className: 'bg-green-100 text-green-800 border-green-300'
+        text: 'Verified Lawyer',
+        className: 'bg-emerald-100/80 backdrop-blur-sm text-emerald-800 border-emerald-300'
       },
       rejected: {
         icon: XCircle,
         text: 'Verification Rejected',
-        className: 'bg-red-100 text-red-800 border-red-300'
+        className: 'bg-red-100/80 backdrop-blur-sm text-red-800 border-red-300'
       }
     };
 
@@ -66,19 +74,26 @@ const LawyerDashboard = () => {
     const Icon = badge.icon;
 
     return (
-      <div className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium border ${badge.className}`}>
-        <Icon className="w-4 h-4 mr-2" />
+      <div className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold border-2 ${badge.className} shadow-sm`}>
+        <Icon className="w-4 h-4" />
         {badge.text}
       </div>
     );
   };
 
+  const getCurrentGreeting = () => {
+    const hour = new Date().getHours();
+    if (hour < 12) return 'Good morning';
+    if (hour < 18) return 'Good afternoon';
+    return 'Good evening';
+  };
+
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
+      <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-br from-gray-50 via-blue-50/20 to-gray-50">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-navy-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Loading profile...</p>
+          <div className="animate-spin rounded-full h-14 w-14 border-4 border-navy-200 border-t-navy-600 mx-auto mb-4"></div>
+          <p className="text-gray-700 font-medium text-lg">Loading your dashboard...</p>
         </div>
       </div>
     );
@@ -86,196 +101,260 @@ const LawyerDashboard = () => {
 
   if (!profile) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="text-center">
-          <AlertCircle className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-          <h2 className="text-2xl font-bold text-gray-800 mb-2">Profile Not Found</h2>
-          <p className="text-gray-600">Unable to load your profile</p>
+      <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-gray-50 via-blue-50/20 to-gray-50">
+        <div className="text-center max-w-md">
+          <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <AlertCircle className="w-10 h-10 text-gray-400" />
+          </div>
+          <h2 className="text-3xl font-bold text-navy-900 mb-3">Profile Not Found</h2>
+          <p className="text-gray-600 mb-6">Unable to load your lawyer profile.</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="bg-white rounded-lg shadow-md p-6 mb-6">
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between">
-            <div className="flex items-center space-x-4">
-              <div className="bg-navy-600 rounded-full p-4">
-                <Briefcase className="w-8 h-8 text-white" />
+    <div className="min-h-screen bg-gray-50">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Welcome Section */}
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">
+            {getCurrentGreeting()}, {profile.userId?.fullName?.split(' ')[0]}
+          </h1>
+          <p className="text-gray-600">Welcome to your lawyer dashboard</p>
+        </div>
+
+        {/* Profile Header Card */}
+        <div className="bg-white border border-gray-200 rounded-lg shadow-sm p-6 mb-6">
+          <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6">
+            <div className="flex items-start gap-4">
+              <div className="bg-navy-600 rounded-lg p-3">
+                <User className="w-8 h-8 text-white" />
               </div>
-              <div>
-                <h1 className="text-3xl font-bold text-gray-900">
+              <div className="flex-1">
+                <h2 className="text-2xl font-bold text-gray-900 mb-1">
                   {profile.userId?.fullName}
-                </h1>
-                <p className="text-gray-600">{profile.userId?.email}</p>
-                <div className="mt-2">
+                </h2>
+                <p className="text-gray-600 mb-3">{profile.userId?.email}</p>
+                <div className="flex flex-wrap items-center gap-3">
                   {getVerificationBadge()}
+                  {profile.experience && (
+                    <span className="text-sm text-gray-600">
+                      {profile.experience} years of experience
+                    </span>
+                  )}
                 </div>
               </div>
             </div>
+            
             <Link
               to="/lawyer/profile/edit"
-              className="mt-4 md:mt-0 btn-primary inline-flex items-center"
+              className="inline-flex items-center justify-center px-5 py-2.5 bg-navy-600 text-white rounded-lg font-medium hover:bg-navy-700 transition-colors"
             >
               <Edit className="w-4 h-4 mr-2" />
               Edit Profile
             </Link>
           </div>
-
-          {/* Profile Completion Warning */}
-          {!profile.profileCompleted && (
-            <div className="mt-4 bg-yellow-50 border border-yellow-200 rounded-lg p-4">
-              <div className="flex">
-                <AlertCircle className="w-5 h-5 text-yellow-600 mr-3 flex-shrink-0 mt-0.5" />
-                <div>
-                  <h3 className="text-sm font-medium text-yellow-800">
-                    Profile Incomplete
-                  </h3>
-                  <p className="text-sm text-yellow-700 mt-1">
-                    Please complete your profile to get verified and start receiving appointments.
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Verification Notes */}
-          {profile.verificationStatus === 'rejected' && profile.verificationNotes && (
-            <div className="mt-4 bg-red-50 border border-red-200 rounded-lg p-4">
-              <div className="flex">
-                <XCircle className="w-5 h-5 text-red-600 mr-3 flex-shrink-0 mt-0.5" />
-                <div>
-                  <h3 className="text-sm font-medium text-red-800">
-                    Verification Rejection Reason
-                  </h3>
-                  <p className="text-sm text-red-700 mt-1">
-                    {profile.verificationNotes}
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
         </div>
 
-        {/* Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
-          <div className="bg-white rounded-lg shadow-md p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-gray-600">Total Cases</p>
-                <p className="text-3xl font-bold text-navy-600">{stats?.totalCases || 0}</p>
-              </div>
-              <FileText className="w-10 h-10 text-navy-600 opacity-20" />
-            </div>
-          </div>
-
-          <div className="bg-white rounded-lg shadow-md p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-gray-600">Rating</p>
-                <div className="flex items-center">
-                  <p className="text-3xl font-bold text-gold-500">
-                    {stats?.rating?.average?.toFixed(1) || '0.0'}
-                  </p>
-                  <Star className="w-6 h-6 text-gold-500 ml-2" fill="currentColor" />
+        {/* Alert Messages */}
+        {(!profile.profileCompleted || (profile.verificationStatus === 'rejected' && profile.verificationNotes)) && (
+          <div className="space-y-4 mb-6">
+            {/* Profile Completion Warning */}
+            {!profile.profileCompleted && (
+              <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
+                <div className="flex items-start gap-3">
+                  <AlertCircle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+                  <div>
+                    <h3 className="font-semibold text-amber-900 mb-1">Complete Your Profile</h3>
+                    <p className="text-sm text-amber-800">
+                      Please complete your profile to get verified and start receiving appointments from clients.
+                    </p>
+                  </div>
                 </div>
-                <p className="text-xs text-gray-500 mt-1">
-                  {stats?.rating?.count || 0} reviews
-                </p>
               </div>
-              <Star className="w-10 h-10 text-gold-500 opacity-20" />
+            )}
+
+            {/* Verification Notes */}
+            {profile.verificationStatus === 'rejected' && profile.verificationNotes && (
+              <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+                <div className="flex items-start gap-3">
+                  <XCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
+                  <div>
+                    <h3 className="font-semibold text-red-900 mb-1">Verification Rejected</h3>
+                    <p className="text-sm text-red-800">{profile.verificationNotes}</p>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Stats Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          {/* Total Cases */}
+          <div className="bg-white border border-gray-200 rounded-lg shadow-sm p-6">
+            <div className="flex items-center justify-between mb-2">
+              <FileText className="w-8 h-8 text-blue-600" />
+              <span className="text-xs font-medium text-gray-500 uppercase tracking-wide">Cases</span>
+            </div>
+            <div className="mt-3">
+              <div className="text-3xl font-bold text-gray-900">{stats?.totalCases || 0}</div>
+              <p className="text-sm text-gray-600 mt-1">Total cases handled</p>
             </div>
           </div>
 
-          <div className="bg-white rounded-lg shadow-md p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-gray-600">Documents</p>
-                <p className="text-3xl font-bold text-navy-600">{stats?.documentsUploaded || 0}</p>
+          {/* Rating */}
+          <div className="bg-white border border-gray-200 rounded-lg shadow-sm p-6">
+            <div className="flex items-center justify-between mb-2">
+              <Star className="w-8 h-8 text-amber-500" fill="currentColor" />
+              <span className="text-xs font-medium text-gray-500 uppercase tracking-wide">Rating</span>
+            </div>
+            <div className="mt-3">
+              <div className="flex items-baseline gap-1">
+                <span className="text-3xl font-bold text-gray-900">
+                  {stats?.rating?.average?.toFixed(1) || '0.0'}
+                </span>
+                <span className="text-sm text-gray-600">/ 5.0</span>
               </div>
-              <Shield className="w-10 h-10 text-navy-600 opacity-20" />
+              <p className="text-sm text-gray-600 mt-1">
+                {stats?.rating?.count || 0} {stats?.rating?.count === 1 ? 'review' : 'reviews'}
+              </p>
             </div>
           </div>
 
-          <div className="bg-white rounded-lg shadow-md p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-gray-600">Experience</p>
-                <p className="text-3xl font-bold text-navy-600">{profile.experience || 0}y</p>
-              </div>
-              <Briefcase className="w-10 h-10 text-navy-600 opacity-20" />
+          {/* Documents */}
+          <div className="bg-white border border-gray-200 rounded-lg shadow-sm p-6">
+            <div className="flex items-center justify-between mb-2">
+              <Shield className="w-8 h-8 text-emerald-600" />
+              <span className="text-xs font-medium text-gray-500 uppercase tracking-wide">Documents</span>
+            </div>
+            <div className="mt-3">
+              <div className="text-3xl font-bold text-gray-900">{stats?.documentsUploaded || 0}</div>
+              <p className="text-sm text-gray-600 mt-1">Files uploaded</p>
+            </div>
+          </div>
+
+          {/* Clients */}
+          <div className="bg-white border border-gray-200 rounded-lg shadow-sm p-6">
+            <div className="flex items-center justify-between mb-2">
+              <Users className="w-8 h-8 text-purple-600" />
+              <span className="text-xs font-medium text-gray-500 uppercase tracking-wide">Clients</span>
+            </div>
+            <div className="mt-3">
+              <div className="text-3xl font-bold text-gray-900">{stats?.totalClients || 0}</div>
+              <p className="text-sm text-gray-600 mt-1">Active clients</p>
             </div>
           </div>
         </div>
 
         {/* Profile Details */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Left Column */}
+          {/* Left Column - Main Information */}
           <div className="lg:col-span-2 space-y-6">
             {/* Basic Information */}
-            <div className="bg-white rounded-lg shadow-md p-6">
-              <h2 className="text-xl font-bold text-gray-900 mb-4">Basic Information</h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <p className="text-sm text-gray-600">Bar Council Number</p>
-                  <p className="font-medium">{profile.barCouncilNumber || 'Not provided'}</p>
+            <div className="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-shadow duration-300 p-6 border border-gray-100">
+              <div className="flex items-center gap-3 mb-5">
+                <div className="bg-gradient-to-br from-navy-500 to-navy-600 rounded-lg p-2">
+                  <User className="w-5 h-5 text-white" />
                 </div>
-                <div>
-                  <p className="text-sm text-gray-600">Experience</p>
-                  <p className="font-medium">{profile.experience ? `${profile.experience} years` : 'Not provided'}</p>
+                <h2 className="text-xl font-bold text-gray-900">Basic Information</h2>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div className="bg-gradient-to-br from-gray-50 to-blue-50/30 rounded-xl p-4 border border-gray-100">
+                  <div className="flex items-start gap-3">
+                    <Shield className="w-5 h-5 text-navy-600 mt-0.5" />
+                    <div>
+                      <p className="text-sm text-gray-600 mb-1">Bar Council Number</p>
+                      <p className="font-semibold text-gray-900">{profile.barCouncilNumber || 'Not provided'}</p>
+                    </div>
+                  </div>
                 </div>
-                <div>
-                  <p className="text-sm text-gray-600">Consultation Fee</p>
-                  <p className="font-medium">
-                    {profile.consultationFee ? `₹${profile.consultationFee}` : 'Not provided'}
-                  </p>
+                <div className="bg-gradient-to-br from-gray-50 to-blue-50/30 rounded-xl p-4 border border-gray-100">
+                  <div className="flex items-start gap-3">
+                    <Briefcase className="w-5 h-5 text-navy-600 mt-0.5" />
+                    <div>
+                      <p className="text-sm text-gray-600 mb-1">Experience</p>
+                      <p className="font-semibold text-gray-900">{profile.experience ? `${profile.experience} years` : 'Not provided'}</p>
+                    </div>
+                  </div>
                 </div>
-                <div>
-                  <p className="text-sm text-gray-600">Phone</p>
-                  <p className="font-medium">{profile.userId?.phone || 'Not provided'}</p>
+                <div className="bg-gradient-to-br from-gray-50 to-blue-50/30 rounded-xl p-4 border border-gray-100">
+                  <div className="flex items-start gap-3">
+                    <TrendingUp className="w-5 h-5 text-navy-600 mt-0.5" />
+                    <div>
+                      <p className="text-sm text-gray-600 mb-1">Consultation Fee</p>
+                      <p className="font-semibold text-gray-900">
+                        {profile.consultationFee ? `₹${profile.consultationFee}` : 'Not provided'}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+                <div className="bg-gradient-to-br from-gray-50 to-blue-50/30 rounded-xl p-4 border border-gray-100">
+                  <div className="flex items-start gap-3">
+                    <Phone className="w-5 h-5 text-navy-600 mt-0.5" />
+                    <div>
+                      <p className="text-sm text-gray-600 mb-1">Phone</p>
+                      <p className="font-semibold text-gray-900">{profile.userId?.phone || 'Not provided'}</p>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
 
             {/* Specializations */}
-            <div className="bg-white rounded-lg shadow-md p-6">
-              <h2 className="text-xl font-bold text-gray-900 mb-4">Specializations</h2>
+            <div className="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-shadow duration-300 p-6 border border-gray-100">
+              <div className="flex items-center gap-3 mb-5">
+                <div className="bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg p-2">
+                  <Award className="w-5 h-5 text-white" />
+                </div>
+                <h2 className="text-xl font-bold text-gray-900">Specializations</h2>
+              </div>
               {profile.specialization && profile.specialization.length > 0 ? (
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2.5">
                   {profile.specialization.map((spec, index) => (
                     <span
                       key={index}
-                      className="px-3 py-1 bg-navy-100 text-navy-800 rounded-full text-sm font-medium"
+                      className="px-4 py-2 bg-gradient-to-r from-navy-50 to-blue-50 text-navy-700 rounded-xl text-sm font-semibold border border-navy-100 hover:shadow-md transition-shadow"
                     >
                       {spec}
                     </span>
                   ))}
                 </div>
               ) : (
-                <p className="text-gray-500">No specializations added</p>
+                <p className="text-gray-500 text-sm">No specializations added yet</p>
               )}
             </div>
 
             {/* About */}
             {profile.about && (
-              <div className="bg-white rounded-lg shadow-md p-6">
-                <h2 className="text-xl font-bold text-gray-900 mb-4">About</h2>
-                <p className="text-gray-700 whitespace-pre-line">{profile.about}</p>
+              <div className="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-shadow duration-300 p-6 border border-gray-100">
+                <div className="flex items-center gap-3 mb-5">
+                  <div className="bg-gradient-to-br from-emerald-500 to-teal-600 rounded-lg p-2">
+                    <User className="w-5 h-5 text-white" />
+                  </div>
+                  <h2 className="text-xl font-bold text-gray-900">About Me</h2>
+                </div>
+                <p className="text-gray-700 leading-relaxed whitespace-pre-line">{profile.about}</p>
               </div>
             )}
 
             {/* Education */}
             {profile.education && profile.education.length > 0 && (
-              <div className="bg-white rounded-lg shadow-md p-6">
-                <h2 className="text-xl font-bold text-gray-900 mb-4">Education</h2>
+              <div className="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-shadow duration-300 p-6 border border-gray-100">
+                <div className="flex items-center gap-3 mb-5">
+                  <div className="bg-gradient-to-br from-purple-500 to-indigo-600 rounded-lg p-2">
+                    <Award className="w-5 h-5 text-white" />
+                  </div>
+                  <h2 className="text-xl font-bold text-gray-900">Education</h2>
+                </div>
                 <div className="space-y-4">
                   {profile.education.map((edu, index) => (
-                    <div key={index} className="border-l-4 border-navy-600 pl-4">
-                      <h3 className="font-semibold text-gray-900">{edu.degree}</h3>
-                      <p className="text-sm text-gray-600">{edu.institution}</p>
+                    <div key={index} className="relative pl-6 pb-4 last:pb-0">
+                      <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-navy-500 to-indigo-500 rounded-full"></div>
+                      <div className="absolute left-[-4px] top-1 w-3 h-3 bg-navy-600 rounded-full border-2 border-white shadow"></div>
+                      <h3 className="font-semibold text-gray-900 text-base mb-1">{edu.degree}</h3>
+                      <p className="text-sm text-gray-600 mb-0.5">{edu.institution}</p>
                       <p className="text-sm text-gray-500">{edu.year}</p>
                     </div>
                   ))}
@@ -284,30 +363,42 @@ const LawyerDashboard = () => {
             )}
           </div>
 
-          {/* Right Column */}
+          {/* Right Column - Additional Information */}
           <div className="space-y-6">
             {/* Office Address */}
             {profile.officeAddress && (
-              <div className="bg-white rounded-lg shadow-md p-6">
-                <h2 className="text-xl font-bold text-gray-900 mb-4">Office Address</h2>
-                <div className="text-gray-700">
-                  {profile.officeAddress.street && <p>{profile.officeAddress.street}</p>}
+              <div className="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-shadow duration-300 p-6 border border-gray-100">
+                <div className="flex items-center gap-3 mb-5">
+                  <div className="bg-gradient-to-br from-red-500 to-pink-600 rounded-lg p-2">
+                    <MapPin className="w-5 h-5 text-white" />
+                  </div>
+                  <h2 className="text-xl font-bold text-gray-900">Office Address</h2>
+                </div>
+                <div className="text-gray-700 space-y-1.5 bg-gradient-to-br from-gray-50 to-blue-50/30 rounded-xl p-4 border border-gray-100">
+                  {profile.officeAddress.street && <p className="font-medium">{profile.officeAddress.street}</p>}
                   {profile.officeAddress.city && <p>{profile.officeAddress.city}</p>}
                   {profile.officeAddress.state && <p>{profile.officeAddress.state}</p>}
-                  {profile.officeAddress.zipCode && <p>{profile.officeAddress.zipCode}</p>}
+                  {profile.officeAddress.zipCode && <p className="text-sm text-gray-600">{profile.officeAddress.zipCode}</p>}
                 </div>
               </div>
             )}
 
             {/* Consultation Modes */}
             {profile.consultationModes && profile.consultationModes.length > 0 && (
-              <div className="bg-white rounded-lg shadow-md p-6">
-                <h2 className="text-xl font-bold text-gray-900 mb-4">Consultation Modes</h2>
-                <div className="space-y-2">
+              <div className="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-shadow duration-300 p-6 border border-gray-100">
+                <div className="flex items-center gap-3 mb-5">
+                  <div className="bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg p-2">
+                    <Calendar className="w-5 h-5 text-white" />
+                  </div>
+                  <h2 className="text-xl font-bold text-gray-900">Consultation Modes</h2>
+                </div>
+                <div className="space-y-2.5">
                   {profile.consultationModes.map((mode, index) => (
-                    <div key={index} className="flex items-center">
-                      <CheckCircle className="w-5 h-5 text-green-600 mr-2" />
-                      <span className="text-gray-700">{mode}</span>
+                    <div key={index} className="flex items-center gap-3 bg-gradient-to-r from-emerald-50 to-teal-50 rounded-xl p-3 border border-emerald-100">
+                      <div className="bg-emerald-100 rounded-lg p-1.5">
+                        <CheckCircle className="w-4 h-4 text-emerald-600" />
+                      </div>
+                      <span className="text-gray-700 font-medium text-sm">{mode}</span>
                     </div>
                   ))}
                 </div>
@@ -316,13 +407,18 @@ const LawyerDashboard = () => {
 
             {/* Languages */}
             {profile.languages && profile.languages.length > 0 && (
-              <div className="bg-white rounded-lg shadow-md p-6">
-                <h2 className="text-xl font-bold text-gray-900 mb-4">Languages</h2>
-                <div className="flex flex-wrap gap-2">
+              <div className="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-shadow duration-300 p-6 border border-gray-100">
+                <div className="flex items-center gap-3 mb-5">
+                  <div className="bg-gradient-to-br from-teal-500 to-cyan-600 rounded-lg p-2">
+                    <Users className="w-5 h-5 text-white" />
+                  </div>
+                  <h2 className="text-xl font-bold text-gray-900">Languages</h2>
+                </div>
+                <div className="flex flex-wrap gap-2.5">
                   {profile.languages.map((lang, index) => (
                     <span
                       key={index}
-                      className="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm"
+                      className="px-3 py-1.5 bg-gradient-to-r from-gray-100 to-blue-50 text-gray-700 rounded-lg text-sm font-medium border border-gray-200"
                     >
                       {lang}
                     </span>
@@ -332,29 +428,37 @@ const LawyerDashboard = () => {
             )}
 
             {/* Verification Documents */}
-            <div className="bg-white rounded-lg shadow-md p-6">
-              <h2 className="text-xl font-bold text-gray-900 mb-4">Verification Documents</h2>
+            <div className="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-shadow duration-300 p-6 border border-gray-100">
+              <div className="flex items-center gap-3 mb-5">
+                <div className="bg-gradient-to-br from-orange-500 to-red-600 rounded-lg p-2">
+                  <FileText className="w-5 h-5 text-white" />
+                </div>
+                <h2 className="text-xl font-bold text-gray-900">Verification Documents</h2>
+              </div>
               {profile.verificationDocuments && profile.verificationDocuments.length > 0 ? (
-                <div className="space-y-2">
+                <div className="space-y-2.5">
                   {profile.verificationDocuments.map((doc, index) => (
-                    <div key={index} className="flex items-center justify-between p-2 bg-gray-50 rounded">
-                      <div className="flex items-center">
-                        <FileText className="w-4 h-4 text-gray-600 mr-2" />
-                        <span className="text-sm text-gray-700">{doc.documentType}</span>
+                    <div key={index} className="flex items-center justify-between p-3 bg-gradient-to-r from-gray-50 to-blue-50/30 rounded-xl hover:shadow-sm transition-shadow border border-gray-100">
+                      <div className="flex items-center gap-2.5">
+                        <div className="bg-navy-100 rounded-lg p-1.5">
+                          <FileText className="w-4 h-4 text-navy-600" />
+                        </div>
+                        <span className="text-sm font-medium text-gray-700">{doc.documentType}</span>
                       </div>
                       <a
                         href={doc.documentUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-sm text-navy-600 hover:underline"
+                        className="inline-flex items-center gap-1.5 text-sm text-navy-600 hover:text-navy-800 font-medium group"
                       >
                         View
+                        <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                       </a>
                     </div>
                   ))}
                 </div>
               ) : (
-                <p className="text-gray-500 text-sm">No documents uploaded</p>
+                <p className="text-gray-500 text-sm">No documents uploaded yet</p>
               )}
             </div>
           </div>
