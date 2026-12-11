@@ -1,0 +1,60 @@
+{
+  "nav": {
+    "home": "Home",
+    "findLawyers": "Find Lawyers",
+    "legalArticles": "Legal Articles",
+    "legalAid": "Legal Aid",
+    "about": "About",
+    "contact": "Contact",
+    "login": "Login",
+    "getStarted": "Get Started",
+    "dashboard": "Dashboard",
+    "myProfile": "My Profile",
+    "logout": "Logout",
+    "appointments": "Appointments",
+    "myCases": "My Cases",
+    "cases": "Cases",
+    "documents": "Documents",
+    "availability": "Availability",
+    "profile": "Profile",
+    "aiAssistant": "AI Assistant",
+    "smartMatch": "Smart Match",
+    "articles": "Articles",
+    "users": "Users",
+    "lawyers": "Lawyers"
+  },
+  "common": {
+    "notifications": "Notifications",
+    "markAllRead": "Mark all read",
+    "signedInAs": "Signed in as",
+    "loading": "Loading...",
+    "save": "Save",
+    "cancel": "Cancel",
+    "search": "Search",
+    "viewProfile": "View Profile",
+    "bookAppointment": "Book Appointment"
+  },
+  "articles": {
+    "title": "Legal Articles & Resources",
+    "subtitle": "Stay informed with expert insights on various legal topics",
+    "searchPlaceholder": "Search articles...",
+    "allCategories": "All Categories",
+    "property": "Property Law",
+    "consumer": "Consumer Law",
+    "family": "Family Law",
+    "corporate": "Corporate Law",
+    "criminal": "Criminal Law",
+    "labor": "Labor Law",
+    "general": "General",
+    "noArticles": "No Articles Found",
+    "noArticlesHint": "Try adjusting your search or filter criteria",
+    "readMore": "Read More",
+    "minRead": "min read",
+    "byAuthor": "By"
+  },
+  "language": {
+    "label": "Language",
+    "en": "English",
+    "ta": "தமிழ்"
+  }
+}

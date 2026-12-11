@@ -1,20 +1,20 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import toast from 'react-hot-toast';
-import { 
-  Calendar, 
-  Clock, 
-  Plus, 
-  Trash2, 
+import {
+  Calendar,
+  Clock,
+  Plus,
+  Trash2,
   Save,
   Info,
-  CheckCircle 
+  CheckCircle,
+  CalendarClock,
+  Loader2
 } from 'lucide-react';
-import api from '../../services/api';
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
 const LawyerAvailability = () => {
-  const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [acceptingAppointments, setAcceptingAppointments] = useState(true);
   const [selectedDays, setSelectedDays] = useState(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']);
@@ -23,7 +23,6 @@ const LawyerAvailability = () => {
     { start: '14:00', end: '17:00' }
   ]);
   const [slotDuration, setSlotDuration] = useState(30); // minutes
-  const [breakTime, setBreakTime] = useState({ start: '12:00', end: '14:00' });
 
   const toggleDay = (day) => {
     setSelectedDays(prev =>
@@ -70,10 +69,10 @@ const LawyerAvailability = () => {
     try {
       // In a real app, this would call the API
       // await api.put('/lawyers/availability', { ... });
-      
+
       // Simulate API call
       await new Promise(resolve => setTimeout(resolve, 1000));
-      
+
       toast.success('Availability settings saved successfully!');
     } catch (error) {
       toast.error('Failed to save availability settings');
@@ -83,99 +82,120 @@ const LawyerAvailability = () => {
     }
   };
 
-  return (
-    <div className="min-h-screen bg-gray-50 p-6">
-      <div className="max-w-4xl mx-auto">
-        {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Availability Settings</h1>
-          <p className="text-gray-600">Manage your consultation schedule and working hours</p>
-        </div>
+  const cardClass = 'bg-white rounded-2xl border border-slate-100 shadow-sm p-5 sm:p-6';
+  const cardTitleClass = 'text-base font-bold text-navy-900 flex items-center gap-2';
+  const fieldClass =
+    'w-full px-4 py-2.5 border border-slate-200 rounded-xl bg-slate-50/60 text-slate-900 transition focus:outline-none focus:ring-2 focus:ring-gold-400/50 focus:border-gold-400 focus:bg-white';
 
-        {/* Coming Soon Banner */}
-        <div className="mb-6 bg-gradient-to-r from-green-500 to-green-600 rounded-lg p-6 text-white">
-          <div className="flex items-start gap-4">
-            <Calendar className="w-8 h-8 flex-shrink-0" />
-            <div className="flex-1">
-              <h3 className="text-xl font-bold mb-2">Advanced Scheduling System</h3>
-              <p className="text-green-100 mb-4">
-                Full calendar integration with automatic booking, buffer times, and holiday management coming in Phase 7!
-              </p>
-              <div className="bg-white/20 rounded-lg p-4">
-                <p className="font-semibold mb-2">Planned Features:</p>
-                <ul className="text-sm space-y-1 text-green-100">
-                  <li>• Real-time calendar synchronization</li>
-                  <li>• Automated appointment confirmations</li>
-                  <li>• Holiday and vacation management</li>
-                  <li>• Multiple time zone support</li>
-                  <li>• Recurring availability patterns</li>
-                </ul>
-              </div>
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-navy-50/40 to-slate-50">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Header */}
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-navy-900 via-navy-800 to-navy-700 text-white px-6 py-6 sm:px-10 sm:py-8 mb-8 shadow-xl shadow-navy-900/20">
+          <div className="absolute -top-16 -right-16 w-64 h-64 rounded-full bg-gold-500/15 blur-3xl" />
+          <div className="absolute -bottom-20 left-1/4 w-56 h-56 rounded-full bg-white/5 blur-3xl" />
+
+          <div className="relative flex items-center gap-4">
+            <div className="w-12 h-12 rounded-xl bg-gold-500 flex items-center justify-center shadow-lg shadow-gold-500/30 flex-shrink-0">
+              <CalendarClock className="w-6 h-6 text-white" />
+            </div>
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Availability Settings</h1>
+              <p className="text-navy-100/80 text-sm mt-1">Manage your consultation schedule and working hours</p>
             </div>
           </div>
         </div>
 
         <div className="space-y-6">
+          {/* Coming Soon Banner */}
+          <div className="rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-600 p-5 sm:p-6 text-white shadow-lg shadow-emerald-500/20">
+            <div className="flex items-start gap-4">
+              <Calendar className="w-8 h-8 flex-shrink-0" />
+              <div className="flex-1">
+                <h3 className="text-lg font-bold mb-1">Advanced Scheduling System</h3>
+                <p className="text-emerald-100 text-sm mb-4">
+                  Full calendar integration with automatic booking, buffer times, and holiday management coming in Phase 7!
+                </p>
+                <div className="bg-white/15 rounded-xl p-4">
+                  <p className="font-semibold mb-2 text-sm">Planned Features:</p>
+                  <ul className="text-sm space-y-1 text-emerald-50">
+                    <li>• Real-time calendar synchronization</li>
+                    <li>• Automated appointment confirmations</li>
+                    <li>• Holiday and vacation management</li>
+                    <li>• Multiple time zone support</li>
+                    <li>• Recurring availability patterns</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
           {/* Appointment Status */}
-          <div className="bg-white rounded-lg shadow-sm p-6">
-            <div className="flex items-center justify-between">
+          <div className={cardClass}>
+            <div className="flex items-center justify-between gap-4">
               <div>
-                <h2 className="text-lg font-semibold text-gray-900 mb-1">Accepting Appointments</h2>
-                <p className="text-sm text-gray-600">
-                  {acceptingAppointments 
-                    ? 'You are currently accepting new appointment requests' 
+                <h2 className={cardTitleClass}>
+                  <CheckCircle className="w-5 h-5 text-emerald-600" />
+                  Accepting Appointments
+                </h2>
+                <p className="text-sm text-slate-500 mt-1">
+                  {acceptingAppointments
+                    ? 'You are currently accepting new appointment requests'
                     : 'You are not accepting new appointments'}
                 </p>
               </div>
-              <label className="relative inline-flex items-center cursor-pointer">
+              <label className="relative inline-flex items-center cursor-pointer flex-shrink-0">
                 <input
                   type="checkbox"
                   checked={acceptingAppointments}
                   onChange={(e) => setAcceptingAppointments(e.target.checked)}
                   className="sr-only peer"
                 />
-                <div className="w-14 h-7 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-navy-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[4px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-navy-600"></div>
+                <div className="w-14 h-7 bg-slate-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-gold-400/40 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[4px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-navy-700"></div>
               </label>
             </div>
           </div>
 
           {/* Working Days */}
-          <div className="bg-white rounded-lg shadow-sm p-6">
-            <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-              <Calendar className="w-5 h-5 text-navy-600" />
+          <div className={cardClass}>
+            <h2 className={cardTitleClass}>
+              <Calendar className="w-5 h-5 text-navy-700" />
               Working Days
             </h2>
-            <div className="flex flex-wrap gap-3">
-              {DAYS.map((day) => (
-                <button
-                  key={day}
-                  type="button"
-                  onClick={() => toggleDay(day)}
-                  className={`px-6 py-3 rounded-lg font-medium transition ${
-                    selectedDays.includes(day)
-                      ? 'bg-navy-600 text-white shadow-md'
-                      : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                  }`}
-                >
-                  {day}
-                </button>
-              ))}
+            <div className="flex flex-wrap gap-2.5 mt-4">
+              {DAYS.map((day) => {
+                const selected = selectedDays.includes(day);
+                return (
+                  <button
+                    key={day}
+                    type="button"
+                    onClick={() => toggleDay(day)}
+                    className={`px-4 py-2.5 rounded-xl font-semibold text-sm transition-all border-2 ${
+                      selected
+                        ? 'bg-navy-800 border-navy-800 text-white shadow-md shadow-navy-900/20'
+                        : 'bg-slate-50 border-slate-200 text-slate-500 hover:border-slate-300 hover:bg-slate-100'
+                    }`}
+                  >
+                    {day}
+                  </button>
+                );
+              })}
             </div>
-            <p className="text-sm text-gray-500 mt-4">
+            <p className="text-sm text-slate-500 mt-4">
               Selected days: {selectedDays.length > 0 ? selectedDays.join(', ') : 'None'}
             </p>
           </div>
 
           {/* Time Slots */}
-          <div className="bg-white rounded-lg shadow-sm p-6">
+          <div className={cardClass}>
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                <Clock className="w-5 h-5 text-navy-600" />
+              <h2 className={cardTitleClass}>
+                <Clock className="w-5 h-5 text-navy-700" />
                 Time Slots
               </h2>
               <button
                 onClick={addTimeSlot}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-navy-600 text-white rounded-lg hover:bg-navy-700 transition text-sm"
+                className="inline-flex items-center gap-2 px-4 py-2 bg-navy-800 hover:bg-navy-900 text-white rounded-xl transition text-sm font-semibold shadow-md shadow-navy-900/20"
               >
                 <Plus className="w-4 h-4" />
                 Add Slot
@@ -184,35 +204,36 @@ const LawyerAvailability = () => {
 
             <div className="space-y-4">
               {timeSlots.map((slot, index) => (
-                <div key={index} className="flex items-center gap-4 p-4 bg-gray-50 rounded-lg">
-                  <div className="flex-1 grid grid-cols-2 gap-4">
+                <div key={index} className="flex items-end gap-4 p-4 bg-slate-50/70 border border-slate-100 rounded-xl">
+                  <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <label className="block text-sm font-medium text-slate-700 mb-2">
                         Start Time
                       </label>
                       <input
                         type="time"
                         value={slot.start}
                         onChange={(e) => updateTimeSlot(index, 'start', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-navy-500 focus:border-transparent"
+                        className={fieldClass}
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <label className="block text-sm font-medium text-slate-700 mb-2">
                         End Time
                       </label>
                       <input
                         type="time"
                         value={slot.end}
                         onChange={(e) => updateTimeSlot(index, 'end', e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-navy-500 focus:border-transparent"
+                        className={fieldClass}
                       />
                     </div>
                   </div>
                   {timeSlots.length > 1 && (
                     <button
                       onClick={() => removeTimeSlot(index)}
-                      className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition"
+                      className="p-2.5 text-red-500 hover:bg-red-50 rounded-xl transition flex-shrink-0"
+                      title="Remove slot"
                     >
                       <Trash2 className="w-5 h-5" />
                     </button>
@@ -223,16 +244,19 @@ const LawyerAvailability = () => {
           </div>
 
           {/* Appointment Duration */}
-          <div className="bg-white rounded-lg shadow-sm p-6">
-            <h2 className="text-lg font-semibold text-gray-900 mb-4">Consultation Duration</h2>
-            <div className="max-w-xs">
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+          <div className={cardClass}>
+            <h2 className={cardTitleClass}>
+              <Clock className="w-5 h-5 text-navy-700" />
+              Consultation Duration
+            </h2>
+            <div className="max-w-xs mt-4">
+              <label className="block text-sm font-medium text-slate-700 mb-2">
                 Duration (minutes)
               </label>
               <select
                 value={slotDuration}
                 onChange={(e) => setSlotDuration(Number(e.target.value))}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-navy-500 focus:border-transparent"
+                className={`${fieldClass} cursor-pointer`}
               >
                 <option value={15}>15 minutes</option>
                 <option value={30}>30 minutes</option>
@@ -241,34 +265,34 @@ const LawyerAvailability = () => {
                 <option value={90}>1.5 hours</option>
                 <option value={120}>2 hours</option>
               </select>
-              <p className="text-sm text-gray-500 mt-2">
+              <p className="text-sm text-slate-500 mt-2">
                 Each consultation will be {slotDuration} minutes long
               </p>
             </div>
           </div>
 
           {/* Info Box */}
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 flex items-start gap-3">
+          <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 flex items-start gap-3">
             <Info className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
             <div className="text-sm text-blue-800">
               <p className="font-semibold mb-1">About Availability Settings</p>
               <p>
-                Your availability settings help clients book consultations at times that work for you. 
+                Your availability settings help clients book consultations at times that work for you.
                 These settings are currently stored locally and will be integrated with your lawyer profile in the next phase.
               </p>
             </div>
           </div>
 
           {/* Save Button */}
-          <div className="flex justify-end gap-4">
+          <div className="flex justify-end">
             <button
               onClick={handleSave}
               disabled={saving}
-              className="inline-flex items-center gap-2 px-8 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-8 py-3 bg-navy-800 hover:bg-navy-900 text-white rounded-xl font-semibold transition-all shadow-lg shadow-navy-900/25 hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {saving ? (
                 <>
-                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  <Loader2 className="w-5 h-5 animate-spin" />
                   <span>Saving...</span>
                 </>
               ) : (

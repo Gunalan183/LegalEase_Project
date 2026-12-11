@@ -109,7 +109,7 @@ const lawyerSchema = new mongoose.Schema({
   verificationDocuments: [{
     documentType: {
       type: String,
-      enum: ['Bar Council Certificate', 'Degree Certificate', 'ID Proof', 'Other']
+      enum: ['Bar Council Certificate', 'Degree Certificate', 'Educational Certificate', 'ID Proof', 'Identity Proof', 'Practice Certificate', 'Other Document', 'Other']
     },
     documentUrl: String,
     uploadedAt: {

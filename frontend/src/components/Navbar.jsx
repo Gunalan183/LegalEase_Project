@@ -1,9 +1,12 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { Scale, Menu, X, User, LogOut, ChevronDown, LayoutDashboard, UserCircle, Search } from 'lucide-react';
+import { Scale, Menu, X, LogOut, ChevronDown, LayoutDashboard, UserCircle, Search } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
+import LanguageSwitcher from './LanguageSwitcher';
 
 const Navbar = () => {
+  const { t } = useTranslation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -74,7 +77,7 @@ const Navbar = () => {
                   : 'text-gray-700 hover:text-navy-900 hover:bg-white'
               }`}
             >
-              Home
+              {t('nav.home')}
             </Link>
             
             <Link
@@ -86,7 +89,7 @@ const Navbar = () => {
               }`}
             >
               <Search className="w-4 h-4" />
-              Find Lawyers
+              {t('nav.findLawyers')}
             </Link>
             
             <Link
@@ -97,9 +100,9 @@ const Navbar = () => {
                   : 'text-gray-700 hover:text-navy-900 hover:bg-white'
               }`}
             >
-              Legal Articles
+              {t('nav.legalArticles')}
             </Link>
-            
+
             <Link
               to="/about"
               className={`px-4 py-2 rounded-lg font-medium transition-all ${
@@ -108,25 +111,26 @@ const Navbar = () => {
                   : 'text-gray-700 hover:text-navy-900 hover:bg-white'
               }`}
             >
-              About
+              {t('nav.about')}
             </Link>
           </div>
 
           {/* Auth Section - Enhanced */}
           <div className="hidden lg:flex items-center gap-3">
+            <LanguageSwitcher />
             {!isAuthenticated ? (
               <>
                 <Link
                   to="/login"
                   className="px-6 py-2.5 text-white bg-navy-700 font-semibold rounded-lg hover:bg-navy-800 transition-all shadow-md hover:shadow-lg"
                 >
-                  Login
+                  {t('nav.login')}
                 </Link>
                 <Link
                   to="/register"
                   className="px-6 py-2.5 bg-gradient-to-r from-gold-500 to-gold-600 text-white font-semibold rounded-lg hover:from-gold-600 hover:to-gold-700 transition-all shadow-md hover:shadow-lg transform hover:-translate-y-0.5"
                 >
-                  Get Started
+                  {t('nav.getStarted')}
                 </Link>
               </>
             ) : (
@@ -165,7 +169,7 @@ const Navbar = () => {
                           onClick={() => setIsProfileOpen(false)}
                         >
                           <LayoutDashboard className="w-4 h-4 text-gray-400 group-hover:text-navy-600" />
-                          <span className="font-medium">Dashboard</span>
+                          <span className="font-medium">{t('nav.dashboard')}</span>
                         </Link>
                         
                         <Link
@@ -174,7 +178,7 @@ const Navbar = () => {
                           onClick={() => setIsProfileOpen(false)}
                         >
                           <UserCircle className="w-4 h-4 text-gray-400 group-hover:text-navy-600" />
-                          <span className="font-medium">My Profile</span>
+                          <span className="font-medium">{t('nav.myProfile')}</span>
                         </Link>
                       </div>
                       
@@ -187,7 +191,7 @@ const Navbar = () => {
                           className="flex items-center gap-3 w-full px-4 py-2.5 text-red-600 hover:bg-red-50 transition-colors group"
                         >
                           <LogOut className="w-4 h-4" />
-                          <span className="font-medium">Logout</span>
+                          <span className="font-medium">{t('nav.logout')}</span>
                         </button>
                       </div>
                     </div>
@@ -199,6 +203,7 @@ const Navbar = () => {
 
           {/* Mobile Menu Button - Enhanced */}
           <div className="flex items-center gap-3 lg:hidden">
+            <LanguageSwitcher />
             {isAuthenticated && (
               <div className="w-8 h-8 bg-gradient-to-br from-navy-900 to-navy-700 rounded-full flex items-center justify-center text-white font-semibold text-xs">
                 {user?.fullName?.charAt(0).toUpperCase()}
@@ -238,7 +243,7 @@ const Navbar = () => {
                 }`}
                 onClick={() => setIsMenuOpen(false)}
               >
-                Home
+                {t('nav.home')}
               </Link>
 
               <Link
@@ -251,7 +256,7 @@ const Navbar = () => {
                 onClick={() => setIsMenuOpen(false)}
               >
                 <Search className="w-4 h-4" />
-                Find Lawyers
+                {t('nav.findLawyers')}
               </Link>
 
               <Link
@@ -263,7 +268,7 @@ const Navbar = () => {
                 }`}
                 onClick={() => setIsMenuOpen(false)}
               >
-                Legal Articles
+                {t('nav.legalArticles')}
               </Link>
 
               <Link
@@ -275,7 +280,7 @@ const Navbar = () => {
                 }`}
                 onClick={() => setIsMenuOpen(false)}
               >
-                About
+                {t('nav.about')}
               </Link>
 
               <div className="h-px bg-gray-200 my-3 mx-4"></div>
@@ -287,14 +292,14 @@ const Navbar = () => {
                     className="block text-center px-6 py-3 text-navy-900 font-semibold hover:bg-gray-50 rounded-lg transition-colors"
                     onClick={() => setIsMenuOpen(false)}
                   >
-                    Login
+                    {t('nav.login')}
                   </Link>
                   <Link
                     to="/register"
                     className="block text-center px-6 py-3 bg-gradient-to-r from-navy-900 to-navy-800 text-white font-semibold rounded-lg hover:from-navy-800 hover:to-navy-700 transition-all shadow-md"
                     onClick={() => setIsMenuOpen(false)}
                   >
-                    Get Started
+                    {t('nav.getStarted')}
                   </Link>
                 </div>
               ) : (
@@ -305,7 +310,7 @@ const Navbar = () => {
                     onClick={() => setIsMenuOpen(false)}
                   >
                     <LayoutDashboard className="w-4 h-4" />
-                    Dashboard
+                    {t('nav.dashboard')}
                   </Link>
 
                   <Link
@@ -314,7 +319,7 @@ const Navbar = () => {
                     onClick={() => setIsMenuOpen(false)}
                   >
                     <UserCircle className="w-4 h-4" />
-                    My Profile
+                    {t('nav.myProfile')}
                   </Link>
 
                   <div className="h-px bg-gray-200 my-2"></div>
@@ -327,7 +332,7 @@ const Navbar = () => {
                     className="flex items-center gap-3 w-full px-4 py-3 text-red-600 hover:bg-red-50 font-medium rounded-lg transition-colors"
                   >
                     <LogOut className="w-4 h-4" />
-                    Logout
+                    {t('nav.logout')}
                   </button>
                 </div>
               )}

@@ -332,6 +332,8 @@ export const statusLabel = (status) =>
     in_progress: 'In Progress',
     resolved: 'Resolved',
     closed: 'Closed',
+    active: 'Active',
+    dismissed: 'Dismissed',
     verified: 'Verified'
   }[status] || status);
 
@@ -346,5 +348,7 @@ export const statusClass = (status) =>
     in_progress: 'bg-gold-100 text-gold-800',
     resolved: 'bg-green-100 text-green-800',
     closed: 'bg-gray-100 text-gray-700',
+    active: 'bg-blue-100 text-blue-800',
+    dismissed: 'bg-red-100 text-red-800',
     verified: 'bg-green-100 text-green-800'
   }[status] || 'bg-gray-100 text-gray-700');

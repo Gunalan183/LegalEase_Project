@@ -7,6 +7,7 @@ import {
   uploadDocument,
   deleteDocument,
   getAllLawyers,
+  getLawyerRecommendations,
   getLawyerById,
   getLawyerByUserId,
   getPendingLawyers,
@@ -50,6 +51,7 @@ router.put('/admin/reject/:id', protect, authorize('admin'), rejectLawyer);
 
 // Public routes (must come last to avoid matching specific routes as IDs)
 router.get('/', getAllLawyers);
+router.get('/recommend', getLawyerRecommendations); // Must be before /:id
 router.get('/user/:userId', getLawyerByUserId); // Get lawyer by User ID
 router.get('/:id', getLawyerById); // Get lawyer by Lawyer Profile ID
 

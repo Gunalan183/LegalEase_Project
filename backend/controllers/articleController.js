@@ -7,7 +7,13 @@ import Article from '../models/Article.js';
  */
 export const getAllArticles = async (req, res) => {
   try {
-    const articles = await Article.find({ status: 'published' })
+    const { language } = req.query;
+    const filter = { status: 'published' };
+    if (language === 'en' || language === 'ta') {
+      filter.language = language;
+    }
+
+    const articles = await Article.find(filter)
       .populate('author', 'fullName')
       .sort({ publishedAt: -1 });
 
@@ -91,7 +97,7 @@ export const getAdminArticles = async (req, res) => {
  */
 export const createArticle = async (req, res) => {
   try {
-    const { title, excerpt, content, category, image, status } = req.body;
+    const { title, excerpt, content, category, image, status, language } = req.body;
 
     // Validation
     if (!title || !excerpt || !content || !category) {
@@ -108,6 +114,7 @@ export const createArticle = async (req, res) => {
       category,
       image,
       status,
+      language: language === 'ta' ? 'ta' : 'en',
       author: req.user._id
     });
 
@@ -132,7 +139,7 @@ export const createArticle = async (req, res) => {
  */
 export const updateArticle = async (req, res) => {
   try {
-    const { title, excerpt, content, category, image, status } = req.body;
+    const { title, excerpt, content, category, image, status, language } = req.body;
 
     const article = await Article.findById(req.params.id);
 
@@ -150,6 +157,7 @@ export const updateArticle = async (req, res) => {
     if (category) article.category = category;
     if (image !== undefined) article.image = image;
     if (status) article.status = status;
+    if (language === 'en' || language === 'ta') article.language = language;
 
     await article.save();
 

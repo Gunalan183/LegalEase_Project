@@ -76,17 +76,27 @@ export const createEmptyLawyerForm = (user) => ({
 /**
  * Convert lawyer profile to form data
  */
+const asArray = (value, fallback = []) => (Array.isArray(value) ? value : fallback);
+
+const DEFAULT_DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+const DEFAULT_TIME_SLOTS = [{ start: '09:00', end: '17:00' }];
+
+const normalizeAvailability = (availability) => ({
+  days: asArray(availability?.days, DEFAULT_DAYS),
+  timeSlots: asArray(availability?.timeSlots, DEFAULT_TIME_SLOTS)
+});
+
 export const lawyerProfileToForm = (lawyer, user) => {
   if (!lawyer) return createEmptyLawyerForm(user);
-  
+
   return {
     fullName: user?.fullName || lawyer.fullName || '',
     phone: user?.phone || lawyer.phone || '',
     email: user?.email || lawyer.email || '',
     barCouncilNumber: lawyer.barCouncilNumber || '',
-    specialization: lawyer.specialization || [],
+    specialization: asArray(lawyer.specialization),
     experience: lawyer.experience || 0,
-    education: lawyer.education || [],
+    education: asArray(lawyer.education),
     officeAddress: lawyer.officeAddress || {
       street: '',
       city: '',
@@ -94,14 +104,11 @@ export const lawyerProfileToForm = (lawyer, user) => {
       zipCode: ''
     },
     consultationFee: lawyer.consultationFee || 0,
-    consultationModes: lawyer.consultationModes || [],
-    languages: lawyer.languages || [],
+    consultationModes: asArray(lawyer.consultationModes),
+    languages: asArray(lawyer.languages),
     about: lawyer.about || '',
-    availability: lawyer.availability || {
-      days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
-      timeSlots: [{ start: '09:00', end: '17:00' }]
-    },
-    verificationDocuments: lawyer.verificationDocuments || []
+    availability: normalizeAvailability(lawyer.availability),
+    verificationDocuments: asArray(lawyer.verificationDocuments)
   };
 };
 
@@ -277,6 +284,21 @@ export const getLawyerStats = async () => {
   }
 };
 
+/**
+ * Get smart lawyer recommendations based on location & specialization
+ */
+export const getLawyerRecommendations = async (filters = {}) => {
+  try {
+    const params = new URLSearchParams();
+    if (filters.city) params.append('city', filters.city);
+    if (filters.specialization) params.append('specialization', filters.specialization);
+    const response = await api.get(`/lawyers/recommend?${params.toString()}`);
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || { message: 'Failed to get recommendations' };
+  }
+};
+
 export default {
   getMyProfile,
   updateProfile,
@@ -284,6 +306,7 @@ export default {
   uploadDocument,
   deleteDocument,
   getAllLawyers,
+  getLawyerRecommendations,
   getLawyerById,
   getPendingLawyers,
   verifyLawyer,

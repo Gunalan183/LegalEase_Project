@@ -9,6 +9,7 @@ import Home from './pages/public/Home';
 import About from './pages/public/About';
 import Contact from './pages/public/Contact';
 import Articles from './pages/public/Articles';
+import ArticleDetail from './pages/public/ArticleDetail';
 import LawyerList from './pages/client/LawyerList';
 import LawyerDetails from './pages/client/LawyerDetails';
 import BookAppointment from './pages/client/BookAppointment';
@@ -21,6 +22,8 @@ import ClientDashboard from './pages/client/ClientDashboard';
 import ClientAppointments from './pages/client/ClientAppointments';
 import ClientCases from './pages/client/ClientCases';
 import ClientDocuments from './pages/client/ClientDocuments';
+import SmartMatch from './pages/client/SmartMatch';
+import ClientLegalAid from './pages/client/ClientLegalAid';
 
 import LawyerDashboard from './pages/lawyer/LawyerDashboard';
 import EditProfile from './pages/lawyer/EditProfile';
@@ -29,6 +32,8 @@ import LawyerCases from './pages/lawyer/LawyerCases';
 import LawyerAvailability from './pages/lawyer/LawyerAvailability';
 import LawyerProfile from './pages/lawyer/LawyerProfile';
 import Documents from './pages/shared/Documents';
+import CaseDetail from './pages/shared/CaseDetail';
+import AIAssistant from './pages/shared/AIAssistant';
 
 import AdminDashboard from './pages/admin/AdminDashboard';
 import LawyerVerification from './pages/admin/LawyerVerification';
@@ -63,6 +68,8 @@ function App() {
             <Route path="/about" element={<About />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/articles" element={<Articles />} />
+            <Route path="/articles/:id" element={<ArticleDetail />} />
+            {/* /legal-aid is client-only; see /client/legal-aid */}
             <Route path="/lawyers" element={<LawyerList />} />
             <Route path="/lawyers/:id" element={<LawyerDetails />} />
             <Route
@@ -92,7 +99,10 @@ function App() {
             <Route path="cases" element={<ClientCases />} />
             <Route path="documents" element={<ClientDocuments />} />
             {/* Placeholder routes - pages to be created */}
-            {/* <Route path="cases/:id" element={<CaseDetail basePath="/client/cases" />} /> */}
+            <Route path="cases/:id" element={<CaseDetail basePath="/client/cases" />} />
+            <Route path="assistant" element={<AIAssistant />} />
+            <Route path="match" element={<SmartMatch />} />
+            <Route path="legal-aid" element={<ClientLegalAid />} />
           </Route>
 
           <Route
@@ -111,6 +121,7 @@ function App() {
             <Route path="cases" element={<LawyerCases />} />
             <Route path="availability" element={<LawyerAvailability />} />
             <Route path="documents" element={<Documents />} />
+            <Route path="assistant" element={<AIAssistant />} />
           </Route>
 
           <Route

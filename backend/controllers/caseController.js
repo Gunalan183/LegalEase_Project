@@ -140,8 +140,14 @@ export const createCase = async (req, res, next) => {
       return sendError(res, 400, 'Invalid client');
     }
     
+    // Generate unique case ID
+    const year = new Date().getFullYear();
+    const caseCount = await Case.countDocuments();
+    const caseId = `LE-${year}-${String(caseCount + 1001).padStart(4, '0')}`;
+
     // Create case
     const newCase = await Case.create({
+      caseId,
       title,
       description,
       clientId,

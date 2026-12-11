@@ -111,13 +111,12 @@ const caseSchema = new mongoose.Schema({
 });
 
 // Generate unique case ID
-caseSchema.pre('save', async function(next) {
+caseSchema.pre('save', async function() {
   if (!this.caseId) {
     const year = new Date().getFullYear();
     const count = await mongoose.model('Case').countDocuments();
     this.caseId = `LE-${year}-${String(count + 1001).padStart(4, '0')}`;
   }
-  next();
 });
 
 // Indexes for better query performance

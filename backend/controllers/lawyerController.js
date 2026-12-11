@@ -274,6 +274,99 @@ export const getAllLawyers = async (req, res, next) => {
 };
 
 /**
+ * @desc    Smart lawyer recommendations based on location & specialization
+ * @route   GET /api/lawyers/recommend
+ * @access  Public
+ */
+export const getLawyerRecommendations = async (req, res, next) => {
+  try {
+    const { city, specialization, limit = 6 } = req.query;
+
+    // Base pool: verified lawyers only
+    const query = { verificationStatus: 'verified' };
+
+    // If a specialization is given, require it to match
+    if (specialization) {
+      const specs = String(specialization).split(',').map(s => s.trim()).filter(Boolean);
+      if (specs.length > 0) {
+        query.specialization = { $in: specs };
+      }
+    }
+
+    const lawyers = await Lawyer.find(query)
+      .populate('userId', 'fullName email phone')
+      .limit(200);
+
+    const cityLower = city ? String(city).trim().toLowerCase() : null;
+
+    const scored = lawyers.map(lawyer => {
+      const reasons = [];
+      let score = 0;
+
+      // Specialization match (already filtered when provided, but score anyway)
+      if (specialization) {
+        score += 40;
+        reasons.push('Matching specialization');
+      } else if (lawyer.specialization?.length) {
+        score += 15;
+      }
+
+      // Location match
+      const lawyerCity = lawyer.officeAddress?.city?.toLowerCase() || '';
+      const lawyerState = lawyer.officeAddress?.state?.toLowerCase() || '';
+      if (cityLower && (lawyerCity.includes(cityLower) || lawyerState.includes(cityLower) || cityLower.includes(lawyerCity))) {
+        score += 30;
+        reasons.push('In your city');
+      }
+
+      // Experience (up to 15 points, capped at 20 years)
+      const expScore = Math.min((lawyer.experience || 0) / 20, 1) * 15;
+      score += expScore;
+      if ((lawyer.experience || 0) >= 5) reasons.push(`${lawyer.experience}+ years experience`);
+
+      // Rating (up to 10 points)
+      const ratingScore = ((lawyer.rating?.average || 0) / 5) * 10;
+      score += ratingScore;
+
+      // Availability bonus
+      if (lawyer.isAvailableForAppointment !== false) {
+        score += 5;
+        reasons.push('Available for appointments');
+      }
+
+      // Consultation fee: lower fees get a small bonus (up to 5 points)
+      const fee = lawyer.consultationFee;
+      if (fee !== undefined && fee !== null) {
+        score += fee <= 500 ? 5 : fee <= 1500 ? 3 : 1;
+      }
+
+      return {
+        ...lawyer.toObject(),
+        matchScore: Math.round(score),
+        matchReasons: reasons
+      };
+    });
+
+    // Sort by score desc, then experience desc, then rating desc
+    scored.sort((a, b) =>
+      b.matchScore - a.matchScore ||
+      (b.experience || 0) - (a.experience || 0) ||
+      (b.rating?.average || 0) - (a.rating?.average || 0)
+    );
+
+    const recommendations = scored.slice(0, parseInt(limit));
+
+    return sendSuccess(res, 200, 'Recommendations retrieved successfully', {
+      recommendations,
+      count: recommendations.length
+    });
+  } catch (error) {
+    console.error('Get Recommendations Error:', error);
+    next(error);
+  }
+};
+
+/**
  * @desc    Get single lawyer details
  * @route   GET /api/lawyers/:id
  * @access  Public

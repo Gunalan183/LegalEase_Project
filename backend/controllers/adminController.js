@@ -1,6 +1,9 @@
+import mongoose from 'mongoose';
+import nodemailer from 'nodemailer';
 import User from '../models/User.js';
 import Lawyer from '../models/Lawyer.js';
 import Appointment from '../models/Appointment.js';
+import cloudinary from '../config/cloudinary.js';
 
 /**
  * @desc    Get user statistics
@@ -92,6 +95,36 @@ export const getAllLawyers = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Failed to get lawyers'
+    });
+  }
+};
+
+/**
+ * @desc    Get single lawyer details (admin)
+ * @route   GET /api/admin/lawyers/:id
+ * @access  Private/Admin
+ */
+export const getLawyerById = async (req, res) => {
+  try {
+    const lawyer = await Lawyer.findById(req.params.id)
+      .populate('userId', 'fullName email phone');
+
+    if (!lawyer) {
+      return res.status(404).json({
+        success: false,
+        message: 'Lawyer not found'
+      });
+    }
+
+    res.json({
+      success: true,
+      lawyer
+    });
+  } catch (error) {
+    console.error('Error getting lawyer:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to get lawyer'
     });
   }
 };
@@ -216,6 +249,67 @@ export const getAllAppointments = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Failed to get appointments'
+    });
+  }
+};
+
+/**
+ * @desc    Get system status checks
+ * @route   GET /api/admin/system-status
+ * @access  Private/Admin
+ */
+export const getSystemStatus = async (req, res) => {
+  try {
+    // Database check via mongoose connection state
+    const dbState = mongoose.connection.readyState;
+    const database = dbState === 1 ? 'operational' : 'down';
+
+    // Email service check (SMTP verify)
+    let email = 'not_configured';
+    if (process.env.EMAIL_USER && process.env.EMAIL_PASSWORD) {
+      try {
+        const transporter = nodemailer.createTransport({
+          service: 'gmail',
+          auth: {
+            user: process.env.EMAIL_USER,
+            pass: process.env.EMAIL_PASSWORD
+          }
+        });
+        await transporter.verify();
+        email = 'operational';
+      } catch (error) {
+        console.error('Email service check failed:', error.message);
+        email = 'down';
+      }
+    }
+
+    // Cloud storage check (Cloudinary ping)
+    let cloud = 'not_configured';
+    if (process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET) {
+      try {
+        await cloudinary.api.ping();
+        cloud = 'operational';
+      } catch (error) {
+        console.error('Cloudinary check failed:', error.message);
+        cloud = 'down';
+      }
+    }
+
+    return res.json({
+      success: true,
+      services: {
+        api: 'operational',
+        database,
+        email,
+        cloud
+      },
+      timestamp: new Date().toISOString()
+    });
+  } catch (error) {
+    console.error('System status error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to get system status'
     });
   }
 };

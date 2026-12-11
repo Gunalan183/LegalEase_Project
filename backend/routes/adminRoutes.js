@@ -6,7 +6,9 @@ import {
   deleteUser,
   getAppointmentStats,
   getAllAppointments,
-  getAllLawyers
+  getAllLawyers,
+  getLawyerById,
+  getSystemStatus
 } from '../controllers/adminController.js';
 import { protect, adminOnly } from '../middleware/auth.js';
 
@@ -24,9 +26,11 @@ router.delete('/users/:id', deleteUser);
 
 // Lawyer management routes
 router.get('/lawyers', getAllLawyers);
+router.get('/lawyers/:id', getLawyerById);
 
 // Appointment management routes
 router.get('/appointments/stats', getAppointmentStats);
 router.get('/appointments', getAllAppointments);
+router.get('/system-status', getSystemStatus);
 
 export default router;

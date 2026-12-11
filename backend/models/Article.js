@@ -26,6 +26,11 @@ const articleSchema = new mongoose.Schema({
     enum: ['general', 'property', 'consumer', 'family', 'corporate', 'criminal', 'labor'],
     default: 'general'
   },
+  language: {
+    type: String,
+    enum: ['en', 'ta'],
+    default: 'en'
+  },
   image: {
     type: String,
     default: ''
