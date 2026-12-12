@@ -95,6 +95,21 @@ const DashboardLayout = () => {
     return 'Dashboard';
   };
 
+  // Subtitle shown under the page title for select pages
+  const getCurrentPageSubtitle = () => {
+    if (location.pathname.endsWith('/assistant')) {
+      return t('assistant.subtitle');
+    }
+    return null;
+  };
+
+  const getCurrentPageDisplayTitle = () => {
+    if (location.pathname.endsWith('/assistant')) {
+      return t('assistant.title');
+    }
+    return getCurrentPageTitle();
+  };
+
   const handleLogout = async () => {
     await logout();
     navigate('/');
@@ -183,7 +198,12 @@ const DashboardLayout = () => {
             <span className={`text-[10px] font-bold uppercase tracking-[0.2em] px-2 py-0.5 rounded border ${isAdmin ? 'text-purple-300 border-purple-500/40 bg-purple-500/10' : 'hidden'}`}>
               Admin Console
             </span>
-            <p className={`text-lg font-semibold ${isAdmin ? 'text-white' : 'text-navy-900'}`}>{getCurrentPageTitle()}</p>
+            <div>
+              <p className={`text-lg font-semibold leading-tight ${isAdmin ? 'text-white' : 'text-navy-900'}`}>{getCurrentPageDisplayTitle()}</p>
+              {getCurrentPageSubtitle() && (
+                <p className={`text-xs mt-0.5 ${isAdmin ? 'text-purple-300/70' : 'text-slate-500'}`}>{getCurrentPageSubtitle()}</p>
+              )}
+            </div>
           </div>
           <div className="flex items-center gap-3 ml-auto">
             <LanguageSwitcher dark={isAdmin} />

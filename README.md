@@ -1,286 +1,148 @@
-# LegalEase - Legal Information & Management Portal
+# LegalEase — AI-Powered Legal Information & Management Portal
 
-A comprehensive MERN stack application for legal information and lawyer-client management.
+A full-stack MERN application that connects clients with verified lawyers, provides free legal aid information, AI-powered legal assistance, and bilingual (English/Tamil) support.
 
-## 🚀 Features
+## Features
 
 ### Authentication
-- **OTP-based Authentication** - Secure email OTP for registration and login
-- **Multi-role System** - Support for Clients, Lawyers, and Admins
-- **JWT Token Management** - Secure session handling
+- OTP-based login & registration (email OTP via Nodemailer)
+- JWT session management with three roles: **Client**, **Lawyer**, **Admin**
 
 ### For Clients
-- Browse verified lawyers by specialization
-- Book appointments with lawyers
-- View appointment history and status
-- Access legal articles and resources
+- Browse & search verified lawyers by specialization, city, experience
+- **Smart Lawyer Match** — rule-based recommendations scored on specialization, location, verification, experience, rating, availability, and fee (`GET /api/lawyers/recommend`)
+- Book, view, and cancel appointments
+- Track legal cases and documents
+- **Legal Aid Assistance** — NALSA/TNSLSA/DLSA information, eligibility criteria, and application steps for Tamil Nadu and all Indian states
+- **AI Legal Assistant** — Gemini-powered chatbot for general Indian-law questions, with voice input
 
 ### For Lawyers
-- Complete profile management with verification
-- Upload credentials (Bar Council Certificate, etc.)
-- Manage appointments and schedules
-- Track client interactions
-- View earnings and statistics
+- Profile management with Bar Council verification workflow
+- Upload verification documents (Cloudinary)
+- Manage appointments, availability, and cases
+- AI Legal Assistant access
 
 ### For Admins
-- **User Management** - View, activate/deactivate, and manage all users
-- **Lawyer Verification** - Review and verify lawyer credentials
-- **Appointment Monitoring** - Track all appointments across the platform
-- **Article Management** - Create, edit, publish, and manage legal articles
-- **Dashboard Analytics** - Real-time statistics and system health monitoring
+- Dark cybersecurity-themed admin console
+- User management, lawyer verification queue, appointment & case monitoring
+- Article CMS with English/Tamil language support
+- Dashboard analytics (recharts) and live system status checks (MongoDB, SMTP, Cloudinary)
 
-### Content Management
-- Legal articles with rich text editor
-- Category-based article organization
-- Article publishing workflow
-- View tracking and engagement metrics
+### Platform
+- **Tamil & English UI** — i18next + react-i18next, language switcher in navbar and dashboard header, persisted preference, Tamil font support
+- Bilingual legal articles (`language` field on Article model)
+- Responsive navy/gold theme (client & lawyer) and dark purple theme (admin)
 
-## 🛠️ Technology Stack
+## Tech Stack
 
-### Frontend
-- **React** (Vite) - Fast and modern UI development
-- **React Router** - Client-side routing
-- **Tailwind CSS** - Utility-first styling
-- **Lucide Icons** - Beautiful icons
-- **Axios** - HTTP client
-- **React Hot Toast** - Notifications
+**Frontend:** React 19, Vite, React Router, Tailwind CSS, i18next/react-i18next, Axios, Recharts, Lucide Icons, React Hot Toast
 
-### Backend
-- **Node.js** - Runtime environment
-- **Express.js** - Web framework
-- **MongoDB** - Database
-- **Mongoose** - ODM
-- **JWT** - Authentication
-- **Nodemailer** - Email service
-- **Cloudinary** - File storage
-- **Multer** - File upload handling
+**Backend:** Node.js, Express 5, MongoDB, Mongoose, JWT, Nodemailer, Cloudinary, Multer, Google Gemini API (native fetch)
 
-## 📦 Installation
-
-### Prerequisites
-- Node.js (v16 or higher)
-- MongoDB (local or Atlas)
-- Gmail account for sending OTPs
-- Cloudinary account for file storage
-
-### Environment Variables
-
-Create `.env` file in the `backend` directory:
-
-```env
-# Server
-PORT=5000
-NODE_ENV=development
-
-# Database
-MONGODB_URI=your_mongodb_connection_string
-
-# JWT
-JWT_SECRET=your_jwt_secret_key
-JWT_EXPIRE=7d
-
-# Cloudinary
-CLOUDINARY_CLOUD_NAME=your_cloud_name
-CLOUDINARY_API_KEY=your_api_key
-CLOUDINARY_API_SECRET=your_api_secret
-
-# Email (Gmail App Password)
-EMAIL_USER=your_email@gmail.com
-EMAIL_PASSWORD=your_gmail_app_password
-
-# Frontend
-FRONTEND_URL=http://localhost:5173
-```
-
-### Setup Steps
-
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/Gunalan183/LegalEase_Project.git
-   cd LegalEase_Project
-   ```
-
-2. **Install Backend Dependencies**
-   ```bash
-   cd backend
-   npm install
-   ```
-
-3. **Install Frontend Dependencies**
-   ```bash
-   cd ../frontend
-   npm install
-   ```
-
-4. **Seed Admin User**
-   ```bash
-   cd ../backend
-   node seedAdmin.js
-   ```
-   Default admin credentials:
-   - Email: `admin@legalease.com`
-   - Use OTP sent to console
-
-5. **Run Backend Server**
-   ```bash
-   npm run dev
-   ```
-   Backend runs on http://localhost:5000
-
-6. **Run Frontend Development Server**
-   ```bash
-   cd ../frontend
-   npm run dev
-   ```
-   Frontend runs on http://localhost:5173
-
-## 📱 Application Structure
+## Project Structure
 
 ```
 LegalEase/
 ├── backend/
-│   ├── config/           # Configuration files
-│   ├── controllers/      # Route controllers
-│   ├── middleware/       # Custom middleware
-│   ├── models/           # Mongoose models
-│   ├── routes/           # API routes
-│   ├── services/         # Business logic
-│   ├── utils/            # Helper functions
-│   ├── validators/       # Input validation
+│   ├── config/           # DB & Cloudinary config
+│   ├── controllers/      # Route controllers (auth, lawyer, appointment, case,
+│   │                     #   article, admin, ai)
+│   ├── middleware/       # auth (protect, admin), upload
+│   ├── models/           # Mongoose models (User, Lawyer, Appointment,
+│   │                     #   Case, Article, ...)
+│   ├── routes/           # Express routers
+│   ├── services/         # Email service etc.
+│   ├── utils/            # Helpers (OTP, tokens)
 │   └── server.js         # Entry point
 │
 └── frontend/
-    ├── public/           # Static assets
     └── src/
-        ├── components/   # Reusable components
-        ├── context/      # React context
-        ├── pages/        # Page components
-        ├── services/     # API services
-        └── App.jsx       # Main app component
+        ├── components/   # Reusable UI (SmartRecommendations, LanguageSwitcher, ...)
+        ├── context/      # AuthContext
+        ├── data/         # Static data (legalAidData)
+        ├── layouts/      # DashboardLayout (role-based themes)
+        ├── locales/      # en/ta translation.json
+        ├── pages/        # public/, client/, lawyer/, admin/, shared/
+        ├── services/     # Axios API wrappers
+        └── i18n.js       # i18next configuration
 ```
 
-## 🔐 User Roles
+## Getting Started
 
-### Client
-- Register and login
-- Browse lawyers
-- Book appointments
-- Read articles
+### Prerequisites
+- Node.js 18+
+- MongoDB (local or Atlas)
+- Gmail account (for OTP emails — use an App Password)
+- Cloudinary account (file uploads)
+- Google AI Studio API key (AI Legal Assistant)
 
-### Lawyer
-- Complete profile verification
-- Upload credentials
-- Manage appointments
-- View statistics
+### Environment Variables
 
-### Admin
-- Verify lawyers
-- Manage users
-- Monitor appointments
-- Publish articles
-- System analytics
+Create `backend/.env`:
 
-## 📧 Gmail App Password Setup
+```env
+PORT=5000
+NODE_ENV=development
+MONGODB_URI=your_mongodb_connection_string
+JWT_SECRET=your_jwt_secret
+JWT_EXPIRE=7d
 
-1. Enable 2-Step Verification on your Google account
-2. Go to https://myaccount.google.com/apppasswords
-3. Create an App Password for "Mail"
-4. Use this password in your `.env` file
+CLOUDINARY_CLOUD_NAME=your_cloud_name
+CLOUDINARY_API_KEY=your_api_key
+CLOUDINARY_API_SECRET=your_api_secret
 
-## 🔧 Useful Scripts
+EMAIL_USER=your_email@gmail.com
+EMAIL_PASSWORD=your_gmail_app_password
 
-### Backend
+GEMINI_API_KEY=your_gemini_api_key
+GEMINI_MODEL=gemini-3.5-flash-lite
+
+FRONTEND_URL=http://localhost:5173
+```
+
+> Note: `gemini-2.0-flash` / `gemini-2.5-flash` may not be available to new API keys — `gemini-3.5-flash-lite` is the tested default and can be overridden via `GEMINI_MODEL`.
+
+### Setup
+
 ```bash
-npm run dev          # Start development server with nodemon
-npm start            # Start production server
-node seedAdmin.js    # Create admin user
-node testEmail.js    # Test email service
+# Backend
+cd backend
+npm install
+node seedAdmin.js        # creates admin@legalease.com (OTP printed to console)
+npm run dev              # http://localhost:5000
+
+# Frontend (new terminal)
+cd frontend
+npm install
+npm run dev              # http://localhost:5173
 ```
 
-### Frontend
+Default admin: `admin@legalease.com` — the OTP is emailed (and printed to the backend console in development).
+
+## Key API Endpoints
+
+| Area | Endpoints |
+|---|---|
+| Auth | `POST /api/auth/*/send-otp`, `POST /api/auth/*/verify-otp`, `GET /api/auth/me` |
+| Lawyers | `GET /api/lawyers`, `GET /api/lawyers/recommend`, `GET /api/lawyers/:id`, profile & document routes |
+| Appointments | `POST /api/appointments`, client/lawyer lists, status updates |
+| Cases | `GET/POST /api/cases`, `GET /api/cases/:id` |
+| Articles | `GET /api/articles?language=en|ta`, admin CRUD |
+| AI | `POST /api/ai/legal-assistant` (protected, any role) |
+| Admin | users, lawyers (`GET /api/admin/lawyers/:id`), appointments, articles, `GET /api/admin/system-status` |
+
+## Scripts
+
 ```bash
-npm run dev          # Start development server
-npm run build        # Build for production
-npm run preview      # Preview production build
+# backend
+npm run dev     # nodemon
+npm start       # production
+
+# frontend
+npm run dev     # vite dev server
+npm run build   # production build
 ```
 
-## 🌐 API Endpoints
+## License
 
-### Authentication
-- `POST /api/auth/register/send-otp` - Send registration OTP
-- `POST /api/auth/register/verify-otp` - Verify OTP and register
-- `POST /api/auth/login/send-otp` - Send login OTP
-- `POST /api/auth/login/verify-otp` - Verify OTP and login
-- `GET /api/auth/me` - Get current user
-
-### Lawyers
-- `GET /api/lawyers` - Get all verified lawyers
-- `GET /api/lawyers/:id` - Get lawyer by ID
-- `PUT /api/lawyers/profile` - Update lawyer profile
-- `POST /api/lawyers/documents` - Upload verification documents
-- `DELETE /api/lawyers/documents/:docId` - Delete document
-
-### Appointments
-- `POST /api/appointments` - Create appointment
-- `GET /api/appointments/client` - Get client appointments
-- `GET /api/appointments/lawyer` - Get lawyer appointments
-- `PATCH /api/appointments/:id/status` - Update appointment status
-
-### Admin
-- `GET /api/admin/users/stats` - Get user statistics
-- `GET /api/admin/users` - Get all users
-- `PATCH /api/admin/users/:id/status` - Toggle user status
-- `DELETE /api/admin/users/:id` - Delete user
-- `GET /api/admin/lawyers` - Get all lawyers (all statuses)
-- `GET /api/admin/appointments/stats` - Get appointment statistics
-- `GET /api/admin/appointments` - Get all appointments
-
-### Articles
-- `GET /api/articles` - Get published articles
-- `GET /api/articles/:id` - Get article by ID
-- `GET /api/articles/admin/all` - Get all articles (admin)
-- `POST /api/articles/admin/create` - Create article (admin)
-- `PUT /api/articles/admin/:id` - Update article (admin)
-- `PATCH /api/articles/admin/:id/status` - Toggle article status (admin)
-- `DELETE /api/articles/admin/:id` - Delete article (admin)
-
-## 📝 Project Status
-
-### Completed Phases
-- ✅ Phase 1: Project Setup
-- ✅ Phase 2: Authentication System (OTP-based)
-- ✅ Phase 3: Public Pages (Home, About, Contact, Services)
-- ✅ Phase 4: Lawyer Management & Verification
-- ✅ Phase 5: Appointment System
-- ✅ Admin Dashboard (User, Lawyer, Appointment, Article Management)
-
-### Upcoming Phases
-- 🔄 Phase 6: Payment Integration
-- 🔄 Phase 7: Real-time Chat
-- 🔄 Phase 8: Notifications
-- 🔄 Phase 9: Advanced Analytics
-- 🔄 Phase 10: Testing & Deployment
-
-## 🤝 Contributing
-
-This is a final year project. Contributions, issues, and feature requests are welcome!
-
-## 📄 License
-
-This project is for educational purposes.
-
-## 👥 Team
-
-**Developer:** Gunalan  
-**Project Type:** Final Year Project  
-**Institution:** [Your Institution Name]
-
-## 📞 Contact
-
-For any queries, please reach out to:
-- Email: cropmind4@gmail.com
-- GitHub: [@Gunalan183](https://github.com/Gunalan183)
-
----
-
-Made with ❤️ for legal professionals and their clients
+Educational project — final year project.
