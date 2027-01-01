@@ -21,7 +21,22 @@
     "smartMatch": "Smart Match",
     "articles": "Articles",
     "users": "Users",
-    "lawyers": "Lawyers"
+    "lawyers": "Lawyers",
+    "messages": "Messages"
+  },
+  "messages": {
+    "subtitle": "Chat directly with your lawyer or client",
+    "conversations": "Conversations",
+    "emptyList": "No conversations yet. Message a lawyer from their profile page.",
+    "selectChat": "Select a conversation",
+    "selectChatHint": "Choose a chat from the list to start messaging",
+    "noMessages": "No messages yet. Say hello!",
+    "placeholder": "Type a message...",
+    "sendMessage": "Send Message",
+    "sendTo": "Send a message to {{name}}",
+    "send": "Send",
+    "sentSuccess": "Message sent successfully",
+    "sendFailed": "Failed to send message"
   },
   "common": {
     "notifications": "Notifications",

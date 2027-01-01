@@ -34,6 +34,7 @@ import LawyerProfile from './pages/lawyer/LawyerProfile';
 import Documents from './pages/shared/Documents';
 import CaseDetail from './pages/shared/CaseDetail';
 import AIAssistant from './pages/shared/AIAssistant';
+import Messages from './pages/shared/Messages';
 
 import AdminDashboard from './pages/admin/AdminDashboard';
 import LawyerVerification from './pages/admin/LawyerVerification';
@@ -101,6 +102,7 @@ function App() {
             {/* Placeholder routes - pages to be created */}
             <Route path="cases/:id" element={<CaseDetail basePath="/client/cases" />} />
             <Route path="assistant" element={<AIAssistant />} />
+            <Route path="messages" element={<Messages />} />
             <Route path="match" element={<SmartMatch />} />
             <Route path="legal-aid" element={<ClientLegalAid />} />
           </Route>
@@ -122,6 +124,7 @@ function App() {
             <Route path="availability" element={<LawyerAvailability />} />
             <Route path="documents" element={<Documents />} />
             <Route path="assistant" element={<AIAssistant />} />
+            <Route path="messages" element={<Messages />} />
           </Route>
 
           <Route

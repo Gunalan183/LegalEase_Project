@@ -17,7 +17,8 @@ import {
   X,
   User,
   Sparkles,
-  HandHeart
+  HandHeart,
+  MessageSquare
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
@@ -33,6 +34,7 @@ const navByRole = {
     { to: '/client/lawyers', labelKey: 'nav.findLawyers', icon: Users },
     { to: '/client/match', labelKey: 'nav.smartMatch', icon: Sparkles },
     { to: '/client/assistant', labelKey: 'nav.aiAssistant', icon: Sparkles },
+    { to: '/client/messages', labelKey: 'nav.messages', icon: MessageSquare },
     { to: '/client/legal-aid', labelKey: 'nav.legalAid', icon: HandHeart },
     { to: '/profile', labelKey: 'nav.profile', icon: User }
   ],
@@ -44,6 +46,7 @@ const navByRole = {
     { to: '/lawyer/documents', labelKey: 'nav.documents', icon: FolderOpen },
     { to: '/lawyer/profile', labelKey: 'nav.myProfile', icon: User },
     { to: '/lawyer/assistant', labelKey: 'nav.aiAssistant', icon: Sparkles },
+    { to: '/lawyer/messages', labelKey: 'nav.messages', icon: MessageSquare },
     { to: '/articles', labelKey: 'nav.articles', icon: BookOpen }
   ],
   admin: [
