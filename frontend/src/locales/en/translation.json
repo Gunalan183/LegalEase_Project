@@ -36,7 +36,9 @@
     "sendTo": "Send a message to {{name}}",
     "send": "Send",
     "sentSuccess": "Message sent successfully",
-    "sendFailed": "Failed to send message"
+    "sendFailed": "Failed to send message",
+    "searchPlaceholder": "Search conversations...",
+    "online": "Active now"
   },
   "common": {
     "notifications": "Notifications",

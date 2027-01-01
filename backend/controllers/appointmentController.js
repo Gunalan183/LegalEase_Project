@@ -3,6 +3,7 @@ import Lawyer from '../models/Lawyer.js';
 import User from '../models/User.js';
 import { sendSuccess, sendError } from '../utils/response.js';
 import { sendRealtimeNotification } from '../socket.js';
+import { computeAvailableSlots } from '../utils/availability.js';
 
 const appointmentWhen = (apt) => {
   const date = apt.appointmentDate
@@ -37,7 +38,16 @@ export const createAppointment = async (req, res, next) => {
     if (existingAppointment) {
       return sendError(res, 400, 'This time slot is already booked');
     }
-    
+
+    // Validate the requested slot against the lawyer's schedule
+    // (working days, slot duration, buffers, holidays, past times)
+    const dateStr = String(appointmentDate).slice(0, 10);
+    const validSlots = await computeAvailableSlots(lawyer, lawyerId, dateStr);
+    const slotValid = validSlots.some(s => s.start === timeSlot.start);
+    if (!slotValid) {
+      return sendError(res, 400, 'Selected time slot is not available. Please choose another slot.');
+    }
+
     // Create appointment
     const appointment = await Appointment.create({
       clientId: req.user._id,
@@ -355,46 +365,15 @@ export const completeAppointment = async (req, res, next) => {
 export const getAvailableSlots = async (req, res, next) => {
   try {
     const { lawyerId, date } = req.params;
-    
-    // Get lawyer profile
+
     const lawyer = await Lawyer.findOne({ userId: lawyerId });
-    if (!lawyer || !lawyer.availability || !lawyer.availability.timeSlots) {
-      return sendSuccess(res, 200, 'No availability set', { availableSlots: [] });
+    if (!lawyer) {
+      return sendSuccess(res, 200, 'Lawyer not found', { availableSlots: [] });
     }
-    
-    // Get day of week
-    const appointmentDate = new Date(date);
-    const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-    const dayName = dayNames[appointmentDate.getDay()];
-    
-    // Check if lawyer works on this day
-    if (!lawyer.availability.days.includes(dayName)) {
-      return sendSuccess(res, 200, 'Lawyer not available on this day', { availableSlots: [] });
-    }
-    
-    // Get booked slots for this date
-    const startDate = new Date(date);
-    startDate.setHours(0, 0, 0, 0);
-    const endDate = new Date(date);
-    endDate.setHours(23, 59, 59, 999);
-    
-    const bookedAppointments = await Appointment.find({
-      lawyerId,
-      appointmentDate: { $gte: startDate, $lte: endDate },
-      status: { $in: ['pending', 'confirmed'] }
-    });
-    
-    const bookedSlots = bookedAppointments.map(apt => apt.timeSlot.start);
-    
-    // Filter available slots
-    const availableSlots = lawyer.availability.timeSlots
-      .filter(slot => !bookedSlots.includes(slot.start))
-      .map(slot => ({
-        start: slot.start,
-        end: slot.end,
-        available: true
-      }));
-    
+
+    const dateStr = String(date).slice(0, 10);
+    const availableSlots = await computeAvailableSlots(lawyer, lawyerId, dateStr);
+
     return sendSuccess(res, 200, 'Available slots retrieved', { availableSlots });
   } catch (error) {
     console.error('Get Available Slots Error:', error);

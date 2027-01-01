@@ -82,6 +82,32 @@ const lawyerSchema = new mongoose.Schema({
     timeSlots: [{
       start: String, // Format: "09:00"
       end: String    // Format: "17:00"
+    }],
+    // Advanced scheduling
+    slotDuration: {
+      type: Number,
+      default: 30, // minutes per bookable slot
+      min: [15, 'Slot duration must be at least 15 minutes']
+    },
+    bufferMinutes: {
+      type: Number,
+      default: 0, // break between appointments
+      min: [0, 'Buffer cannot be negative'],
+      max: [120, 'Buffer cannot exceed 120 minutes']
+    },
+    timezone: {
+      type: String,
+      default: 'Asia/Kolkata'
+    },
+    unavailableDates: [{
+      date: {
+        type: Date,
+        required: true
+      },
+      reason: {
+        type: String,
+        default: 'Unavailable'
+      }
     }]
   },
   

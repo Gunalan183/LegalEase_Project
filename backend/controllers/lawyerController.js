@@ -41,7 +41,8 @@ export const updateProfile = async (req, res, next) => {
       availability,
       languages,
       about,
-      achievements
+      achievements,
+      isAvailableForAppointment
     } = req.body;
     
     let lawyer = await Lawyer.findOne({ userId: req.user._id });
@@ -62,7 +63,8 @@ export const updateProfile = async (req, res, next) => {
     if (languages) lawyer.languages = languages;
     if (about) lawyer.about = about;
     if (achievements) lawyer.achievements = achievements;
-    
+    if (isAvailableForAppointment !== undefined) lawyer.isAvailableForAppointment = isAvailableForAppointment;
+
     await lawyer.save();
     
     lawyer = await Lawyer.findOne({ userId: req.user._id }).populate('userId', 'fullName email phone');
