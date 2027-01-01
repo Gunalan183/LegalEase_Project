@@ -262,6 +262,4 @@ LegalEase/
 
 ---
 
-## License
 
-This project was developed as an academic final-year project.
