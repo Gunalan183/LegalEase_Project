@@ -122,7 +122,6 @@ caseSchema.pre('save', async function() {
 // Indexes for better query performance
 caseSchema.index({ lawyerId: 1, status: 1 });
 caseSchema.index({ clientId: 1 });
-caseSchema.index({ caseId: 1 });
 
 const Case = mongoose.model('Case', caseSchema);
 
