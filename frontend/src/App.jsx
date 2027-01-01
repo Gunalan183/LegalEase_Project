@@ -30,6 +30,7 @@ import EditProfile from './pages/lawyer/EditProfile';
 import LawyerAppointments from './pages/lawyer/LawyerAppointments';
 import LawyerCases from './pages/lawyer/LawyerCases';
 import LawyerAvailability from './pages/lawyer/LawyerAvailability';
+import LawyerCalendar from './pages/lawyer/LawyerCalendar';
 import LawyerProfile from './pages/lawyer/LawyerProfile';
 import Documents from './pages/shared/Documents';
 import CaseDetail from './pages/shared/CaseDetail';
@@ -120,6 +121,7 @@ function App() {
             <Route path="profile/edit" element={<EditProfile />} />
             <Route path="profile" element={<LawyerProfile />} />
             <Route path="appointments" element={<LawyerAppointments />} />
+            <Route path="calendar" element={<LawyerCalendar />} />
             <Route path="cases" element={<LawyerCases />} />
             <Route path="availability" element={<LawyerAvailability />} />
             <Route path="documents" element={<Documents />} />

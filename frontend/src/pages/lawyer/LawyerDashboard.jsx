@@ -15,39 +15,47 @@ import {
   Award,
   MapPin,
   Phone,
-  Mail,
   Clock,
   Users,
   ArrowRight
 } from 'lucide-react';
 import { getMyProfile, getLawyerStats } from '../../services/lawyerService';
+import { getAppointmentStats } from '../../services/appointmentService';
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, BarChart, Bar, XAxis, YAxis, CartesianGrid } from 'recharts';
 import toast from 'react-hot-toast';
 
 const LawyerDashboard = () => {
   const [profile, setProfile] = useState(null);
   const [stats, setStats] = useState(null);
+  const [appointmentStats, setAppointmentStats] = useState(null);
   const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    fetchData();
-  }, []);
 
   const fetchData = async () => {
     try {
       setLoading(true);
-      const [profileRes, statsRes] = await Promise.all([
+      const [profileRes, statsRes, apptRes] = await Promise.all([
         getMyProfile(),
-        getLawyerStats()
+        getLawyerStats(),
+        getAppointmentStats().catch(() => null)
       ]);
-      
+
       setProfile(profileRes.data.lawyer);
       setStats(statsRes.data.stats);
+      if (apptRes?.data?.stats) setAppointmentStats(apptRes.data.stats);
     } catch (error) {
       toast.error(error.message || 'Failed to load profile');
     } finally {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    const timeoutId = setTimeout(() => {
+      fetchData();
+    }, 0);
+    return () => clearTimeout(timeoutId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const getVerificationBadge = () => {
     if (!profile) return null;
@@ -80,6 +88,15 @@ const LawyerDashboard = () => {
       </div>
     );
   };
+
+  const chartData = appointmentStats
+    ? [
+        { name: 'Pending', value: appointmentStats.pending || 0, color: '#f59e0b' },
+        { name: 'Confirmed', value: appointmentStats.confirmed || 0, color: '#10b981' },
+        { name: 'Completed', value: appointmentStats.completed || 0, color: '#3b82f6' },
+        { name: 'Cancelled', value: appointmentStats.cancelled || 0, color: '#ef4444' }
+      ].filter(d => d.value > 0)
+    : [];
 
   const getCurrentGreeting = () => {
     const hour = new Date().getHours();
@@ -247,6 +264,88 @@ const LawyerDashboard = () => {
             </div>
           </div>
         </div>
+
+        {/* Appointment Stats Chart */}
+        {appointmentStats && (
+          <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 mb-8">
+            <div className="flex items-center justify-between mb-6">
+              <div className="flex items-center gap-3">
+                <div className="bg-navy-600 rounded-lg p-2">
+                  <Calendar className="w-5 h-5 text-white" />
+                </div>
+                <div>
+                  <h2 className="text-xl font-bold text-gray-900">Appointment Overview</h2>
+                  <p className="text-sm text-gray-500">Status breakdown of all your appointments</p>
+                </div>
+              </div>
+              <span className="text-sm font-semibold text-gray-500 bg-gray-100 px-3 py-1.5 rounded-full">
+                {appointmentStats.total} total
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 items-center">
+              {/* Donut chart */}
+              <div className="lg:col-span-2 h-64">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={chartData}
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={60}
+                      outerRadius={90}
+                      paddingAngle={3}
+                      dataKey="value"
+                      strokeWidth={0}
+                    >
+                      {chartData.map((entry) => (
+                        <Cell key={entry.name} fill={entry.color} />
+                      ))}
+                    </Pie>
+                    <Tooltip
+                      formatter={(value, name) => [`${value} appointment${value === 1 ? '' : 's'}`, name]}
+                      contentStyle={{ borderRadius: '12px', border: '1px solid #e5e7eb', fontSize: '13px' }}
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
+                <div className="text-center -mt-40 pointer-events-none">
+                  <p className="text-3xl font-bold text-navy-900">{appointmentStats.total}</p>
+                  <p className="text-xs text-gray-500 font-medium uppercase tracking-wide">Total</p>
+                </div>
+              </div>
+
+              {/* Legend + bar chart */}
+              <div className="lg:col-span-3 space-y-5">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  {chartData.map((item) => (
+                    <div key={item.name} className="bg-gray-50 rounded-xl p-3 text-center border border-gray-100">
+                      <p className="text-2xl font-bold" style={{ color: item.color }}>{item.value}</p>
+                      <p className="text-xs font-medium text-gray-500">{item.name}</p>
+                    </div>
+                  ))}
+                </div>
+                <div className="h-40">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={chartData} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                      <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
+                      <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
+                      <Tooltip
+                        cursor={{ fill: '#f8fafc' }}
+                        contentStyle={{ borderRadius: '12px', border: '1px solid #e5e7eb', fontSize: '13px' }}
+                      />
+                      <Bar dataKey="value" radius={[6, 6, 0, 0]} maxBarSize={48}>
+                        {chartData.map((entry) => (
+                          <Cell key={entry.name} fill={entry.color} />
+                        ))}
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Profile Details */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

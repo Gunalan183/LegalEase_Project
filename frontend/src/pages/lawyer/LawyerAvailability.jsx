@@ -186,20 +186,6 @@ const LawyerAvailability = () => {
         </div>
 
         <div className="space-y-6">
-          {/* Feature summary */}
-          <div className="rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-600 p-5 sm:p-6 text-white shadow-lg shadow-emerald-500/20">
-            <div className="flex items-start gap-4">
-              <Calendar className="w-8 h-8 flex-shrink-0" />
-              <div className="flex-1">
-                <h3 className="text-lg font-bold mb-1">Advanced Scheduling</h3>
-                <p className="text-emerald-100 text-sm">
-                  Your weekly pattern repeats automatically. Bookable slots are generated from your working hours,
-                  consultation duration and buffer time — holidays and past slots are excluded automatically.
-                </p>
-              </div>
-            </div>
-          </div>
-
           {/* Appointment Status */}
           <div className={cardClass}>
             <div className="flex items-center justify-between gap-4">

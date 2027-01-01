@@ -22,7 +22,8 @@
     "articles": "Articles",
     "users": "Users",
     "lawyers": "Lawyers",
-    "messages": "Messages"
+    "messages": "Messages",
+    "calendar": "Calendar"
   },
   "messages": {
     "subtitle": "Chat directly with your lawyer or client",

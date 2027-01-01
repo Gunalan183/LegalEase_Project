@@ -4,6 +4,7 @@ import {
   Scale,
   LayoutDashboard,
   Calendar,
+  CalendarDays,
   Briefcase,
   FileText,
   FolderOpen,
@@ -43,6 +44,7 @@ const navByRole = {
   lawyer: [
     { to: '/lawyer/dashboard', labelKey: 'nav.dashboard', icon: LayoutDashboard },
     { to: '/lawyer/appointments', labelKey: 'nav.appointments', icon: Calendar },
+    { to: '/lawyer/calendar', labelKey: 'nav.calendar', icon: CalendarDays },
     { to: '/lawyer/cases', labelKey: 'nav.cases', icon: Briefcase },
     { to: '/lawyer/availability', labelKey: 'nav.availability', icon: Clock },
     { to: '/lawyer/documents', labelKey: 'nav.documents', icon: FolderOpen },

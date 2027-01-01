@@ -221,29 +221,6 @@ const Documents = () => {
           </div>
         </div>
 
-        {/* Success Banner - Real Data */}
-        <div className="mb-6 rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-600 p-5 sm:p-6 text-white shadow-lg shadow-emerald-500/20">
-          <div className="flex items-start gap-4">
-            <CheckCircle className="w-8 h-8 flex-shrink-0" />
-            <div className="flex-1">
-              <h3 className="text-lg font-bold mb-1">Connected to Real Database</h3>
-              <p className="text-emerald-100 text-sm mb-3">
-                All documents are fetched from and uploaded to MongoDB with Cloudinary storage!
-              </p>
-              <div className="bg-white/15 rounded-xl p-3 text-sm">
-                <p className="font-semibold mb-1">Current Features:</p>
-                <ul className="space-y-1 text-emerald-50 text-xs sm:text-sm">
-                  <li>• Real-time document upload to Cloudinary</li>
-                  <li>• Document list from MongoDB database</li>
-                  <li>• View PDFs directly in browser</li>
-                  <li>• Delete documents with database sync</li>
-                  <li>• Document verification status tracking</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </div>
-
         {/* Filters */}
         <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 sm:p-5 mb-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
