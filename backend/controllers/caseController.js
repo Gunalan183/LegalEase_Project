@@ -3,6 +3,7 @@ import User from '../models/User.js';
 import { sendSuccess, sendError } from '../utils/response.js';
 import cloudinary from '../config/cloudinary.js';
 import fs from 'fs';
+import { sendRealtimeNotification } from '../socket.js';
 
 /**
  * @desc    Get all cases for lawyer
@@ -209,6 +210,9 @@ export const updateCase = async (req, res, next) => {
       estimatedValue
     } = req.body;
     
+    const prevHearing = caseItem.nextHearingDate ? new Date(caseItem.nextHearingDate).toISOString().slice(0, 10) : '';
+    const prevStatus = caseItem.status;
+
     // Update fields
     if (title) caseItem.title = title;
     if (description !== undefined) caseItem.description = description;
@@ -220,9 +224,29 @@ export const updateCase = async (req, res, next) => {
     if (priority) caseItem.priority = priority;
     if (notes !== undefined) caseItem.notes = notes;
     if (estimatedValue !== undefined) caseItem.estimatedValue = estimatedValue;
-    
+
+    const newHearing = nextHearingDate ? new Date(nextHearingDate).toISOString().slice(0, 10) : '';
+    const hearingChanged = nextHearingDate !== undefined && newHearing !== prevHearing;
+    const statusChanged = status && status !== prevStatus;
+
     await caseItem.save();
-    
+
+    if (hearingChanged) {
+      sendRealtimeNotification(caseItem.clientId, {
+        title: 'Hearing reminder',
+        message: `Case ${caseItem.caseId} next hearing: ${newHearing ? new Date(newHearing).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'unscheduled'}.`,
+        type: 'case',
+        link: `/client/cases/${caseItem._id}`
+      });
+    } else if (statusChanged) {
+      sendRealtimeNotification(caseItem.clientId, {
+        title: 'Case status updated',
+        message: `Case ${caseItem.caseId} is now ${status}.`,
+        type: 'case',
+        link: `/client/cases/${caseItem._id}`
+      });
+    }
+
     const populatedCase = await Case.findById(caseItem._id)
       .populate('clientId', 'fullName email phone')
       .populate('lawyerId', 'fullName email phone');
@@ -291,8 +315,18 @@ export const addTimelineEntry = async (req, res, next) => {
       description,
       addedBy: req.user._id
     });
-    
+
     await caseItem.save();
+
+    // Notify the other party about the update
+    const isLawyer = caseItem.lawyerId.toString() === req.user._id.toString();
+    const recipientId = isLawyer ? caseItem.clientId : caseItem.lawyerId;
+    sendRealtimeNotification(recipientId, {
+      title: `Case update: ${title}`,
+      message: `Case ${caseItem.caseId}${description ? ` — ${String(description).slice(0, 100)}` : ''}`,
+      type: 'case',
+      link: isLawyer ? `/client/cases/${caseItem._id}` : `/lawyer/cases/${caseItem._id}`
+    });
     
     const populatedCase = await Case.findById(caseItem._id)
       .populate('timeline.addedBy', 'fullName');

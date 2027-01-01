@@ -2,6 +2,14 @@ import Appointment from '../models/Appointment.js';
 import Lawyer from '../models/Lawyer.js';
 import User from '../models/User.js';
 import { sendSuccess, sendError } from '../utils/response.js';
+import { sendRealtimeNotification } from '../socket.js';
+
+const appointmentWhen = (apt) => {
+  const date = apt.appointmentDate
+    ? new Date(apt.appointmentDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+    : '';
+  return `${date} at ${apt.timeSlot?.start || ''}`.trim();
+};
 
 /**
  * @desc    Create new appointment
@@ -47,7 +55,14 @@ export const createAppointment = async (req, res, next) => {
       { path: 'clientId', select: 'fullName email phone' },
       { path: 'lawyerId', select: 'fullName email phone' }
     ]);
-    
+
+    sendRealtimeNotification(lawyerId, {
+      title: 'New appointment request',
+      message: `${req.user.fullName || 'A client'} requested a consultation on ${appointmentWhen(appointment)}.`,
+      type: 'appointment',
+      link: '/lawyer/appointments'
+    });
+
     return sendSuccess(res, 201, 'Appointment created successfully', { appointment });
   } catch (error) {
     console.error('Create Appointment Error:', error);
@@ -177,7 +192,14 @@ export const confirmAppointment = async (req, res, next) => {
       { path: 'clientId', select: 'fullName email phone' },
       { path: 'lawyerId', select: 'fullName email phone' }
     ]);
-    
+
+    sendRealtimeNotification(appointment.clientId._id, {
+      title: 'Appointment confirmed',
+      message: `${appointment.lawyerId?.fullName || 'Your lawyer'} confirmed your consultation on ${appointmentWhen(appointment)}.`,
+      type: 'appointment',
+      link: '/client/appointments'
+    });
+
     return sendSuccess(res, 200, 'Appointment confirmed successfully', { appointment });
   } catch (error) {
     console.error('Confirm Appointment Error:', error);
@@ -211,7 +233,14 @@ export const rejectAppointment = async (req, res, next) => {
     appointment.status = 'rejected';
     appointment.lawyerNotes = reason || 'Rejected by lawyer';
     await appointment.save();
-    
+
+    sendRealtimeNotification(appointment.clientId, {
+      title: 'Appointment declined',
+      message: `Your consultation request for ${appointmentWhen(appointment)} was declined${reason ? `: ${reason}` : '.'}`,
+      type: 'appointment',
+      link: '/client/appointments'
+    });
+
     return sendSuccess(res, 200, 'Appointment rejected', { appointment });
   } catch (error) {
     console.error('Reject Appointment Error:', error);
@@ -250,7 +279,17 @@ export const cancelAppointment = async (req, res, next) => {
     appointment.cancelledBy = req.user._id;
     appointment.cancelledAt = Date.now();
     await appointment.save();
-    
+
+    // Notify the other party
+    const cancelledByClient = appointment.clientId.toString() === req.user._id.toString();
+    const recipientId = cancelledByClient ? appointment.lawyerId : appointment.clientId;
+    sendRealtimeNotification(recipientId, {
+      title: 'Appointment cancelled',
+      message: `The consultation on ${appointmentWhen(appointment)} was cancelled${reason ? `: ${reason}` : '.'}`,
+      type: 'appointment',
+      link: cancelledByClient ? '/lawyer/appointments' : '/client/appointments'
+    });
+
     return sendSuccess(res, 200, 'Appointment cancelled successfully', { appointment });
   } catch (error) {
     console.error('Cancel Appointment Error:', error);
@@ -293,7 +332,14 @@ export const completeAppointment = async (req, res, next) => {
       { userId: appointment.lawyerId },
       { $inc: { totalCases: 1 } }
     );
-    
+
+    sendRealtimeNotification(appointment.clientId, {
+      title: 'Consultation completed',
+      message: `Your consultation with ${req.user.fullName || 'your lawyer'} on ${appointmentWhen(appointment)} is marked completed.`,
+      type: 'appointment',
+      link: '/client/appointments'
+    });
+
     return sendSuccess(res, 200, 'Appointment completed successfully', { appointment });
   } catch (error) {
     console.error('Complete Appointment Error:', error);

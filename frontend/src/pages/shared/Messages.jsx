@@ -11,6 +11,7 @@ import {
 import toast from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext';
 import { getConversations, getThread, sendMessage } from '../../services/messageService';
+import { connectSocket } from '../../services/socket';
 
 function Messages() {
   const { t } = useTranslation();
@@ -77,6 +78,25 @@ function Messages() {
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, loadingThread]);
+
+  // Real-time incoming messages
+  useEffect(() => {
+    const socket = connectSocket();
+    if (!socket) return;
+
+    const onNewMessage = (data) => {
+      loadConversations();
+      if (activeUser && data?.from?._id === activeUser._id && data?.message) {
+        setMessages((prev) =>
+          prev.some((m) => m._id === data.message._id) ? prev : [...prev, data.message]
+        );
+      }
+    };
+
+    socket.on('new-message', onNewMessage);
+    return () => socket.off('new-message', onNewMessage);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeUser]);
 
   const formatTime = (date) => {
     const d = new Date(date);

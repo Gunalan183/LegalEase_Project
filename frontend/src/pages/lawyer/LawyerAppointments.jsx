@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import {
   Calendar,
   Clock,
-  User,
   MapPin,
   Video,
   Phone,
@@ -12,7 +11,10 @@ import {
   Loader2,
   Check,
   X,
-  Scale
+  Scale,
+  CalendarDays,
+  IndianRupee,
+  MessageSquare
 } from 'lucide-react';
 import {
   getAppointments,
@@ -143,8 +145,22 @@ const LawyerAppointments = () => {
     return new Date(appointment.appointmentDate) < new Date();
   };
 
+  const stats = {
+    total: appointments.length,
+    pending: appointments.filter(a => a.status === 'pending').length,
+    confirmed: appointments.filter(a => a.status === 'confirmed').length,
+    completed: appointments.filter(a => a.status === 'completed').length
+  };
+
+  const statCards = [
+    { label: 'Total', value: stats.total, icon: CalendarDays, chip: 'bg-blue-50 text-blue-600', bar: 'bg-blue-500' },
+    { label: 'Pending', value: stats.pending, icon: Clock, chip: 'bg-amber-50 text-amber-600', bar: 'bg-amber-500' },
+    { label: 'Confirmed', value: stats.confirmed, icon: CheckCircle, chip: 'bg-emerald-50 text-emerald-600', bar: 'bg-emerald-500' },
+    { label: 'Completed', value: stats.completed, icon: FileText, chip: 'bg-indigo-50 text-indigo-600', bar: 'bg-indigo-500' }
+  ];
+
   const filters = [
-    { id: 'all', label: 'All', count: appointments.length },
+    { id: 'all', label: 'All' },
     { id: 'pending', label: 'Pending' },
     { id: 'confirmed', label: 'Confirmed' },
     { id: 'completed', label: 'Completed' },
@@ -156,6 +172,7 @@ const LawyerAppointments = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
         <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-navy-900 via-navy-800 to-navy-700 text-white px-6 py-6 sm:px-10 sm:py-8 mb-8 shadow-xl shadow-navy-900/20">
+          <div className="absolute inset-0 opacity-[0.07]" style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, white 1px, transparent 0)', backgroundSize: '28px 28px' }} />
           <div className="absolute -top-16 -right-16 w-64 h-64 rounded-full bg-gold-500/15 blur-3xl" />
           <div className="absolute -bottom-20 left-1/4 w-56 h-56 rounded-full bg-white/5 blur-3xl" />
 
@@ -169,6 +186,24 @@ const LawyerAppointments = () => {
             </div>
           </div>
         </div>
+
+        {/* Stats */}
+        {!loading && appointments.length > 0 && (
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5 mb-6">
+            {statCards.map(({ label, value, icon: Icon, chip, bar }) => (
+              <div key={label} className="group bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden hover:shadow-lg hover:-translate-y-0.5 transition-all">
+                <div className={`h-1.5 ${bar}`} />
+                <div className="p-4 sm:p-5">
+                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-3 ${chip}`}>
+                    <Icon className="w-5 h-5" />
+                  </div>
+                  <p className="text-2xl sm:text-3xl font-extrabold text-navy-900 leading-none mb-1">{value}</p>
+                  <p className="text-sm text-slate-500 font-medium">{label}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
 
         {/* Filter Tabs */}
         <div className="bg-white rounded-2xl border border-slate-100 shadow-sm mb-6 p-2">
@@ -184,9 +219,9 @@ const LawyerAppointments = () => {
                 }`}
               >
                 {tab.label}
-                {tab.id === 'all' && tab.count > 0 && (
+                {tab.id === 'all' && stats.total > 0 && (
                   <span className={`ml-1.5 text-xs ${filterStatus === tab.id ? 'text-gold-300' : 'text-slate-400'}`}>
-                    ({tab.count})
+                    ({stats.total})
                   </span>
                 )}
               </button>
@@ -218,6 +253,7 @@ const LawyerAppointments = () => {
             {appointments.map((appointment) => {
               const ConsultationIcon = getConsultationIcon(appointment.consultationType);
               const appointmentPast = isPast(appointment);
+              const dateObj = new Date(appointment.appointmentDate);
 
               return (
                 <div
@@ -225,106 +261,73 @@ const LawyerAppointments = () => {
                   className="bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-md hover:border-navy-200 transition-all overflow-hidden"
                 >
                   <div className="p-5 sm:p-6">
-                    {/* Header Row */}
-                    <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-5">
-                      <div className="flex items-start gap-4">
-                        <div className="w-12 h-12 bg-gradient-to-br from-navy-700 to-navy-900 rounded-xl flex items-center justify-center flex-shrink-0">
-                          <User className="w-6 h-6 text-white" />
+                    {/* Top row: client + status */}
+                    <div className="flex items-start justify-between gap-4 mb-4">
+                      <div className="flex items-center gap-4 min-w-0">
+                        <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-navy-700 to-navy-900 flex items-center justify-center text-white font-bold text-lg flex-shrink-0">
+                          {appointment.clientId?.fullName?.charAt(0)?.toUpperCase() || 'C'}
                         </div>
                         <div className="min-w-0">
-                          <h3 className="text-lg font-bold text-navy-900 mb-0.5">
-                            {appointment.clientId?.fullName}
+                          <h3 className="text-lg font-bold text-navy-900 truncate">
+                            {appointment.clientId?.fullName || 'Client'}
                           </h3>
-                          <div className="space-y-0.5">
-                            <p className="text-sm text-slate-500 break-all">{appointment.clientId?.email}</p>
-                            <p className="text-sm text-slate-500">{appointment.clientId?.phone}</p>
+                          <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-slate-500 mt-0.5">
+                            {appointment.clientId?.email && <span className="truncate">{appointment.clientId.email}</span>}
+                            {appointment.clientId?.phone && <span>{appointment.clientId.phone}</span>}
                           </div>
                         </div>
                       </div>
                       {getStatusBadge(appointment.status)}
                     </div>
 
-                    {/* Appointment Details Grid */}
-                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5 pb-5 border-b border-slate-100">
-                      <div className="flex items-center gap-2.5 bg-slate-50 rounded-xl px-3.5 py-3">
-                        <Calendar className="w-4.5 h-4.5 text-blue-600 flex-shrink-0" />
-                        <div className="min-w-0">
-                          <p className="text-xs text-slate-400">Date</p>
-                          <p className="font-semibold text-sm text-slate-800">
-                            {new Date(appointment.appointmentDate).toLocaleDateString('en-US', {
-                              month: 'short',
-                              day: 'numeric',
-                              year: 'numeric'
-                            })}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-2.5 bg-slate-50 rounded-xl px-3.5 py-3">
-                        <Clock className="w-4.5 h-4.5 text-purple-600 flex-shrink-0" />
-                        <div className="min-w-0">
-                          <p className="text-xs text-slate-400">Time</p>
-                          <p className="font-semibold text-sm text-slate-800">
-                            {appointment.timeSlot.start} - {appointment.timeSlot.end}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-2.5 bg-slate-50 rounded-xl px-3.5 py-3">
-                        <ConsultationIcon className="w-4.5 h-4.5 text-gold-600 flex-shrink-0" />
-                        <div className="min-w-0">
-                          <p className="text-xs text-slate-400">Type</p>
-                          <p className="font-semibold text-sm text-slate-800">{appointment.consultationType}</p>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-2.5 bg-slate-50 rounded-xl px-3.5 py-3">
-                        <span className="text-emerald-600 font-bold text-sm flex-shrink-0">₹</span>
-                        <div className="min-w-0">
-                          <p className="text-xs text-slate-400">Fee</p>
-                          <p className="font-semibold text-sm text-slate-800">₹{appointment.fee}</p>
-                        </div>
-                      </div>
+                    {/* Meta chips */}
+                    <div className="flex flex-wrap gap-2 mb-4">
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700 text-xs font-semibold">
+                        <Calendar className="w-3.5 h-3.5" />
+                        {dateObj.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-purple-50 text-purple-700 text-xs font-semibold">
+                        <Clock className="w-3.5 h-3.5" />
+                        {appointment.timeSlot?.start} - {appointment.timeSlot?.end}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 text-amber-700 text-xs font-semibold">
+                        <ConsultationIcon className="w-3.5 h-3.5" />
+                        {appointment.consultationType}
+                      </span>
+                      {appointment.fee != null && (
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-semibold">
+                          <IndianRupee className="w-3.5 h-3.5" />
+                          {appointment.fee}
+                        </span>
+                      )}
                     </div>
 
-                    {/* Client's Reason */}
-                    <div className="mb-4">
-                      <label className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2 block">
+                    {/* Reason */}
+                    <div className="bg-slate-50 border border-slate-100 rounded-xl p-4 mb-4">
+                      <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5 flex items-center gap-1.5">
+                        <MessageSquare className="w-3.5 h-3.5" />
                         Reason for Consultation
-                      </label>
-                      <div className="bg-slate-50 border border-slate-100 rounded-xl p-4">
-                        <p className="text-sm text-slate-600">{appointment.reason}</p>
-                        {appointment.notes && (
-                          <p className="text-sm text-slate-600 mt-2 pt-2 border-t border-slate-200">
-                            <span className="font-medium text-slate-700">Additional Notes:</span> {appointment.notes}
-                          </p>
-                        )}
-                      </div>
+                      </p>
+                      <p className="text-sm text-slate-700 leading-relaxed">{appointment.reason}</p>
+                      {appointment.notes && (
+                        <p className="text-sm text-slate-600 mt-2.5 pt-2.5 border-t border-slate-200 leading-relaxed">
+                          <span className="font-medium text-slate-700">Additional Notes:</span> {appointment.notes}
+                        </p>
+                      )}
                     </div>
 
-                    {/* Lawyer Notes */}
+                    {/* Lawyer notes */}
                     {appointment.lawyerNotes && (
-                      <div className="mb-4">
-                        <label className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2 block">
-                          Your Notes
-                        </label>
-                        <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
-                          <p className="text-sm text-blue-900">{appointment.lawyerNotes}</p>
-                        </div>
+                      <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-4">
+                        <p className="text-xs font-semibold text-blue-700 uppercase tracking-wide mb-1.5">Your Notes</p>
+                        <p className="text-sm text-blue-900 leading-relaxed">{appointment.lawyerNotes}</p>
                       </div>
                     )}
 
-                    {/* Action Buttons */}
-                    <div className="flex flex-wrap gap-3">
+                    {/* Actions */}
+                    <div className="flex flex-wrap items-center justify-end gap-3 pt-1">
                       {appointment.status === 'pending' && (
                         <>
-                          <button
-                            onClick={() => handleConfirm(appointment._id)}
-                            className="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl transition-colors text-sm font-semibold"
-                          >
-                            <Check className="w-4 h-4" />
-                            Confirm
-                          </button>
                           <button
                             onClick={() => handleRejectClick(appointment)}
                             className="inline-flex items-center gap-2 px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 rounded-xl transition-colors text-sm font-semibold"
@@ -332,13 +335,20 @@ const LawyerAppointments = () => {
                             <X className="w-4 h-4" />
                             Reject
                           </button>
+                          <button
+                            onClick={() => handleConfirm(appointment._id)}
+                            className="inline-flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl transition-colors text-sm font-semibold shadow-md shadow-emerald-600/20"
+                          >
+                            <Check className="w-4 h-4" />
+                            Confirm
+                          </button>
                         </>
                       )}
 
                       {appointment.status === 'confirmed' && appointmentPast && (
                         <button
                           onClick={() => handleCompleteClick(appointment)}
-                          className="inline-flex items-center gap-2 px-4 py-2.5 bg-navy-800 hover:bg-navy-900 text-white rounded-xl transition-colors text-sm font-semibold"
+                          className="inline-flex items-center gap-2 px-5 py-2.5 bg-navy-800 hover:bg-navy-900 text-white rounded-xl transition-colors text-sm font-semibold shadow-md shadow-navy-900/20"
                         >
                           <FileText className="w-4 h-4" />
                           Mark as Completed

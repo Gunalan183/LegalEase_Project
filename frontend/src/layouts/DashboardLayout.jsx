@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import {
   Scale,
@@ -24,6 +24,8 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { getNotifications, saveNotifications } from '../data/mockData';
 import LanguageSwitcher from '../components/LanguageSwitcher';
+import { connectSocket } from '../services/socket';
+import toast from 'react-hot-toast';
 
 const navByRole = {
   client: [
@@ -112,6 +114,21 @@ const DashboardLayout = () => {
     }
     return getCurrentPageTitle();
   };
+
+  // Real-time notifications via Socket.IO
+  useEffect(() => {
+    if (!user) return;
+    const socket = connectSocket();
+    if (!socket) return;
+
+    const onNotification = (n) => {
+      setNotes((prev) => [{ ...n }, ...prev.filter((x) => x.id !== n.id)]);
+      if (n.title) toast.success(`${n.title}: ${n.message}`, { duration: 4000 });
+    };
+
+    socket.on('notification', onNotification);
+    return () => socket.off('notification', onNotification);
+  }, [user]);
 
   const handleLogout = async () => {
     await logout();
@@ -231,12 +248,22 @@ const DashboardLayout = () => {
                     </button>
                   </div>
                   <div className="max-h-80 overflow-y-auto">
-                    {notes.map((n) => (
-                      <div key={n.id} className={`px-4 py-3 border-b last:border-0 ${isAdmin ? 'border-purple-500/10' : ''} ${n.read ? '' : isAdmin ? 'bg-purple-500/10' : 'bg-navy-50'}`}>
-                        <p className={`text-sm font-medium ${isAdmin ? 'text-white' : 'text-navy-900'}`}>{n.title}</p>
-                        <p className={`text-xs mt-1 ${isAdmin ? 'text-slate-400' : 'text-gray-600'}`}>{n.message}</p>
-                      </div>
-                    ))}
+                    {notes.map((n) => {
+                      const inner = (
+                        <>
+                          <p className={`text-sm font-medium ${isAdmin ? 'text-white' : 'text-navy-900'}`}>{n.title}</p>
+                          <p className={`text-xs mt-1 ${isAdmin ? 'text-slate-400' : 'text-gray-600'}`}>{n.message}</p>
+                        </>
+                      );
+                      const cls = `px-4 py-3 border-b last:border-0 ${isAdmin ? 'border-purple-500/10' : ''} ${n.read ? '' : isAdmin ? 'bg-purple-500/10' : 'bg-navy-50'}`;
+                      return n.link ? (
+                        <Link key={n.id} to={n.link} onClick={() => setShowNotes(false)} className={`${cls} block hover:bg-navy-100/60 transition`}>
+                          {inner}
+                        </Link>
+                      ) : (
+                        <div key={n.id} className={cls}>{inner}</div>
+                      );
+                    })}
                   </div>
                 </div>
               )}

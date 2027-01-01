@@ -1,6 +1,7 @@
 import Message from '../models/Message.js';
 import User from '../models/User.js';
 import { sendError, sendSuccess } from '../utils/response.js';
+import { emitToUser, sendRealtimeNotification } from '../socket.js';
 
 /**
  * @desc    Send a message to another user
@@ -33,6 +34,20 @@ export const sendMessage = async (req, res) => {
     const populated = await Message.findById(message._id)
       .populate('senderId', 'fullName role')
       .populate('receiverId', 'fullName role');
+
+    // Real-time delivery to the recipient
+    const senderName = req.user.fullName || 'Someone';
+    const preview = content.trim().slice(0, 80);
+    emitToUser(receiverId, 'new-message', {
+      message: populated,
+      from: { _id: req.user._id, fullName: senderName }
+    });
+    sendRealtimeNotification(receiverId, {
+      title: 'New message',
+      message: `${senderName}: ${preview}`,
+      type: 'message',
+      link: `/${receiver.role === 'lawyer' ? 'lawyer' : 'client'}/messages`
+    });
 
     sendSuccess(res, 201, 'Message sent', populated);
   } catch (error) {
