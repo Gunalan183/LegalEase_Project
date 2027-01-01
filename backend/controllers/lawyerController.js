@@ -299,7 +299,20 @@ export const getLawyerRecommendations = async (req, res, next) => {
 
     const cityLower = city ? String(city).trim().toLowerCase() : null;
 
-    const scored = lawyers.map(lawyer => {
+    // When a city is provided, only return lawyers in that city/state
+    const matchesCity = (lawyer) => {
+      if (!cityLower) return true;
+      const lc = (lawyer.officeAddress?.city || '').toLowerCase();
+      const ls = (lawyer.officeAddress?.state || '').toLowerCase();
+      return Boolean(
+        (lc && (lc.includes(cityLower) || cityLower.includes(lc))) ||
+        (ls && (ls.includes(cityLower) || cityLower.includes(ls)))
+      );
+    };
+
+    const cityFiltered = cityLower ? lawyers.filter(matchesCity) : lawyers;
+
+    const scored = cityFiltered.map(lawyer => {
       const reasons = [];
       let score = 0;
 
@@ -312,9 +325,7 @@ export const getLawyerRecommendations = async (req, res, next) => {
       }
 
       // Location match
-      const lawyerCity = lawyer.officeAddress?.city?.toLowerCase() || '';
-      const lawyerState = lawyer.officeAddress?.state?.toLowerCase() || '';
-      if (cityLower && (lawyerCity.includes(cityLower) || lawyerState.includes(cityLower) || cityLower.includes(lawyerCity))) {
+      if (cityLower && matchesCity(lawyer)) {
         score += 30;
         reasons.push('In your city');
       }

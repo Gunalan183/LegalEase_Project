@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { Send, Trash2, Bot, User, Loader2, Sparkles, Mic, MicOff, Scale, ShieldCheck, BookOpen, Landmark } from 'lucide-react';
+import { Send, Trash2, Bot, User, Loader2, Sparkles, Mic, MicOff, Scale, ShieldCheck, BookOpen, Landmark, CircleDot } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
 import { askLegalAssistant } from '../../services/aiService';
@@ -96,23 +96,34 @@ function AIAssistant() {
   }, []);
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto">
-      {/* Chat */}
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-200 flex flex-col h-[75vh] min-h-[500px] overflow-hidden">
-        {/* Chat toolbar */}
-        {messages.length > 0 && (
-          <div className="flex items-center justify-end px-4 sm:px-6 py-2.5 border-b border-gray-100">
+    <div className="max-w-4xl mx-auto">
+      <div className="bg-white rounded-3xl shadow-xl shadow-navy-900/10 border border-slate-200/80 overflow-hidden flex flex-col h-[78vh] min-h-[520px]">
+        {/* ===== Chat header ===== */}
+        <div className="relative bg-gradient-to-r from-navy-900 via-navy-800 to-navy-700 px-5 sm:px-6 py-4 flex items-center gap-4 flex-shrink-0">
+          <div className="absolute inset-0 opacity-[0.08]" style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, white 1px, transparent 0)', backgroundSize: '24px 24px' }} />
+          <div className="relative w-11 h-11 rounded-xl bg-gold-500 flex items-center justify-center shadow-lg shadow-gold-500/30 flex-shrink-0">
+            <Bot className="w-6 h-6 text-white" />
+          </div>
+          <div className="relative flex-1 min-w-0">
+            <h2 className="text-white font-bold text-base sm:text-lg leading-tight truncate">{t('assistant.title')}</h2>
+            <p className="flex items-center gap-1.5 text-navy-200 text-xs mt-0.5">
+              <CircleDot className={`w-3 h-3 ${loading ? 'text-gold-400 animate-pulse' : 'text-emerald-400'}`} />
+              {loading ? t('assistant.thinking') : t('assistant.subtitle')}
+            </p>
+          </div>
+          {messages.length > 0 && (
             <button
               onClick={clearChat}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-red-600 hover:text-red-700 hover:bg-red-50 rounded-lg transition"
+              className="relative inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-red-200 hover:text-white hover:bg-white/10 border border-white/20 rounded-lg transition"
             >
               <Trash2 className="w-3.5 h-3.5" />
               {t('assistant.clearChat')}
             </button>
-          </div>
-        )}
-        {/* Messages */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 bg-gradient-to-b from-gray-50/60 to-white">
+          )}
+        </div>
+
+        {/* ===== Messages ===== */}
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5 bg-gradient-to-b from-slate-50 to-white">
           {messages.length === 0 && !loading && (
             <div className="h-full flex flex-col items-center justify-center text-center px-6">
               <div className="relative mb-6">
@@ -150,22 +161,22 @@ function AIAssistant() {
           {messages.map((msg, index) => (
             <div key={index} className={`flex gap-3 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
               {msg.role === 'assistant' && (
-                <div className="w-8 h-8 rounded-lg bg-navy-100 border border-navy-200 flex items-center justify-center flex-shrink-0 mt-1">
-                  <Bot className="w-4 h-4 text-navy-700" />
+                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-navy-700 to-navy-900 flex items-center justify-center flex-shrink-0 mt-0.5 shadow-md shadow-navy-900/20">
+                  <Bot className="w-4.5 h-4.5 text-gold-400" />
                 </div>
               )}
               <div
-                className={`max-w-[80%] px-4 py-3 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap ${
+                className={`max-w-[80%] px-4.5 py-3.5 rounded-2xl text-[15px] leading-relaxed whitespace-pre-wrap shadow-sm ${
                   msg.role === 'user'
-                    ? 'bg-navy-800 text-white rounded-br-md'
-                    : 'bg-white border border-gray-200 text-gray-800 rounded-bl-md shadow-sm'
+                    ? 'bg-gradient-to-br from-navy-800 to-navy-900 text-white rounded-br-md shadow-navy-900/20'
+                    : 'bg-white border border-slate-200/80 text-slate-800 rounded-bl-md'
                 }`}
               >
                 {msg.content}
               </div>
               {msg.role === 'user' && (
-                <div className="w-8 h-8 rounded-lg bg-gold-100 border border-gold-300 flex items-center justify-center flex-shrink-0 mt-1">
-                  <User className="w-4 h-4 text-gold-600" />
+                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-gold-400 to-gold-500 flex items-center justify-center flex-shrink-0 mt-0.5 shadow-md shadow-gold-500/30">
+                  <User className="w-4.5 h-4.5 text-navy-900" />
                 </div>
               )}
             </div>
@@ -173,20 +184,20 @@ function AIAssistant() {
 
           {loading && (
             <div className="flex gap-3 justify-start">
-              <div className="w-8 h-8 rounded-lg bg-navy-100 border border-navy-200 flex items-center justify-center flex-shrink-0">
-                <Bot className="w-4 h-4 text-navy-700" />
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-navy-700 to-navy-900 flex items-center justify-center flex-shrink-0 shadow-md shadow-navy-900/20">
+                <Bot className="w-4.5 h-4.5 text-gold-400" />
               </div>
-              <div className="bg-white border border-gray-200 rounded-2xl rounded-bl-md px-4 py-3 flex items-center gap-2 shadow-sm">
+              <div className="bg-white border border-slate-200/80 rounded-2xl rounded-bl-md px-5 py-3.5 flex items-center gap-2.5 shadow-sm">
                 <Loader2 className="w-4 h-4 text-navy-600 animate-spin" />
-                <span className="text-sm text-gray-500">{t('assistant.thinking')}</span>
+                <span className="text-sm text-slate-500">{t('assistant.thinking')}</span>
               </div>
             </div>
           )}
           <div ref={bottomRef} />
         </div>
 
-        {/* Input */}
-        <div className="border-t border-gray-200 p-4 bg-white">
+        {/* ===== Input ===== */}
+        <div className="border-t border-slate-200 p-4 sm:p-5 bg-white flex-shrink-0">
           <div className="relative">
             <textarea
               value={input}
@@ -217,7 +228,7 @@ function AIAssistant() {
               </button>
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-400 mt-2">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-400 mt-2.5">
             <span>{t('assistant.hintSend')}</span>
             <span className={listening ? 'text-red-500 font-medium' : ''}>
               {listening ? `● ${t('assistant.hintListening')}` : `🎙 ${t('assistant.hintMic')}`}
